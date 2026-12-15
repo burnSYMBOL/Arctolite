@@ -1,0 +1,320 @@
+using System.Text;
+using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using Arctolite.Services;
+
+namespace Arctolite.UI.Player;
+
+/// <summary>
+/// Arctolite Player's playlist: the playing order (the folder's files, or the files you opened) and your own
+/// Up next queue, which always plays first. "Play next" / "Add to Up next" from the list, or when you drop or open
+/// files while something plays. Drag the handle to reorder the queue; shuffle; save and open .m3u / .m3u8 playlists.
+/// </summary>
+public sealed partial class PlayerWindow
+{
+    readonly List<string> _upNext = new();
+
+    /// <summary>Moves to the first file of your queue (adding it to the playing order). False when the queue is empty.</summary>
+    bool TakeFromQueue()
+    {
+        while (_upNext.Count > 0)
+        {
+            var f = _upNext[0];
+            _upNext.RemoveAt(0);
+            if (!File.Exists(f)) continue;
+            int at = _list.FindIndex(x => string.Equals(x, f, StringComparison.OrdinalIgnoreCase));
+            if (at < 0)
+            {
+                at = _list.Count == 0 ? 0 : Math.Min(_index + 1, _list.Count);
+                _list.Insert(at, f);
+            }
+            _index = at;
+            return true;
+        }
+        return false;
+    }
+
+    /// <summary>Playlists (.m3u / .m3u8) become the files they list; everything else stays as it is.</summary>
+    static List<string> ExpandPlaylists(IEnumerable<string> files)
+    {
+        var all = new List<string>();
+        foreach (var f in files)
+        {
+            if (!PlayerEngine.IsPlaylist(f) || !File.Exists(f)) { all.Add(f); continue; }
+            try { all.AddRange(ReadPlaylist(f)); }
+            catch (Exception ex) { Log.Warn("Playlist: " + ex.Message); }
+        }
+        return all;
+    }
+
+    static IEnumerable<string> ReadPlaylist(string path)
+    {
+        var dir = Path.GetDirectoryName(path) ?? "";
+        foreach (var raw in File.ReadLines(path, Encoding.UTF8).Take(20_000))
+        {
+            var line = raw.Trim().TrimStart('﻿');
+            if (line.Length == 0 || line.StartsWith('#')) continue;
+            string? file = null;
+            if (Uri.TryCreate(line, UriKind.Absolute, out var u) && u.IsFile) file = u.LocalPath;
+            else if (!line.Contains("://", StringComparison.Ordinal))
+            {
+                try { file = Path.GetFullPath(Path.IsPathRooted(line) ? line : Path.Combine(dir, line)); } catch { }
+            }
+            if (file is not null && PlayerEngine.IsMedia(file)) yield return file; // web addresses aren't supported here
+        }
+    }
+
+    /// <summary>Dropped or opened while something plays: play now, play next, or add to Up next.</summary>
+    async Task OpenOrQueue(IReadOnlyList<string> files)
+    {
+        var media = ExpandPlaylists(files).Where(f => File.Exists(f) && PlayerEngine.IsMedia(f)).ToList();
+        bool busy = _mp is not null && _list.Count > 0 && _mp.State is LibVLCSharp.Shared.VLCState.Playing or LibVLCSharp.Shared.VLCState.Paused or LibVLCSharp.Shared.VLCState.Buffering;
+        if (media.Count == 0 || !busy) { Open(files); return; }
+        string what = media.Count == 1 ? Path.GetFileNameWithoutExtension(media[0]) : $"{media.Count} files";
+        int choice = await _sheets.Pick(what, new[] { (Glyph.Play, "Play now"), ("", "Play next"), (Glyph.Add, "Add to Up next") });
+        switch (choice)
+        {
+            case 0: Open(files); break;
+            case 1: _upNext.InsertRange(0, media); Flash(media.Count == 1 ? "Plays next" : $"{media.Count} play next"); UpdateNextButton(); break;
+            case 2: _upNext.AddRange(media); Flash(media.Count == 1 ? "Added to Up next" : $"{media.Count} added to Up next"); UpdateNextButton(); break;
+        }
+    }
+
+    void UpdateNextButton() => _next.Opacity = _list.Count > 1 || _upNext.Count > 0 ? 1 : 0.45;
+
+    void UpdateListText()
+    {
+        if (_list.Count == 0) return;
+        _sub.Text = _list.Count > 1 ? $"{_index + 1} of {_list.Count} · {Path.GetFileName(Path.GetDirectoryName(_list[_index]))}" : "";
+        UpdateNextButton();
+    }
+
+    void Shuffle()
+    {
+        if (_list.Count < 2) return;
+        var current = _list[_index];
+        var rest = _list.Where((_, i) => i != _index).OrderBy(_ => Random.Shared.Next()).ToList();
+        _list.Clear();
+        _list.Add(current);
+        _list.AddRange(rest);
+        _index = 0;
+        UpdateListText();
+        Flash("Shuffled");
+    }
+
+    void SavePlaylist()
+    {
+        var items = _list.Concat(_upNext.Where(q => !_list.Contains(q, StringComparer.OrdinalIgnoreCase))).ToList();
+        if (items.Count == 0) { Flash("Nothing to save"); return; }
+        var dlg = new Arctolite.UI.ArctolitePicker.SaveFileDialog { Title = "Save playlist", Filter = "Playlist (*.m3u8)|*.m3u8|Playlist (*.m3u)|*.m3u", FileName = "Playlist.m3u8" };
+        if (_list.Count > 0) dlg.InitialDirectory = Path.GetDirectoryName(_list[_index]);
+        if (dlg.ShowDialog(this) != true) return;
+        try
+        {
+            var sb = new StringBuilder("#EXTM3U\n");
+            foreach (var f in items) sb.Append("#EXTINF:-1,").Append(Path.GetFileNameWithoutExtension(f)).Append('\n').Append(f).Append('\n');
+            File.WriteAllText(dlg.FileName, sb.ToString(), new UTF8Encoding(false));
+            Flash("Playlist saved");
+        }
+        catch (Exception ex) { Log.Warn("Save playlist: " + ex.Message); Flash("Couldn't save the playlist"); }
+    }
+
+    void OpenPlaylistDialog()
+    {
+        var dlg = new Arctolite.UI.ArctolitePicker.OpenFileDialog { Title = "Open a playlist", Filter = "Playlists (*.m3u, *.m3u8)|*.m3u;*.m3u8|All files|*.*" };
+        if (_list.Count > 0) dlg.InitialDirectory = Path.GetDirectoryName(_list[_index]);
+        if (dlg.ShowDialog(this) != true) return;
+        var files = ExpandPlaylists(new[] { dlg.FileName }).Where(File.Exists).ToList();
+        if (files.Count == 0) { Flash("No videos or songs found in that playlist"); return; }
+        _pendingSubs.Clear();
+        _list.Clear();
+        _list.AddRange(files);
+        _index = 0;
+        Load();
+    }
+
+    // ───────── the Playlist sheet ─────────
+
+    async Task ShowPlaylist()
+    {
+        CloseMenu();
+        await _sheets.Show<bool?>(done =>
+        {
+            var page = new StackPanel();
+            var header = SheetHost.Header("Playlist");
+            page.Children.Add(header);
+            var tools = new WrapPanel();
+            GlassButton Tool(string glyph, string text, Action act)
+            {
+                var b = new GlassButton(glyph, text) { Margin = new Thickness(0, 0, 8, 8) };
+                b.Click += act;
+                tools.Children.Add(b);
+                return b;
+            }
+            var queuePanel = new StackPanel();
+            var listPanel = new StackPanel();
+            Action render = null!;
+            Tool("", "Shuffle", () => { Shuffle(); render(); });
+            Tool("", "Save…", SavePlaylist);
+            Tool("", "Open playlist…", () => { done(true); OpenPlaylistDialog(); });
+            Tool(Glyph.Add, "Add files…", () => { done(true); AddFilesDialog(); });
+            page.Children.Add(tools);
+
+            var qTitle = Ui.Text("Up next", 15, Theme.Text, FontWeights.SemiBold);
+            qTitle.Margin = new Thickness(0, 12, 0, 4);
+            page.Children.Add(qTitle);
+            page.Children.Add(queuePanel);
+            var lTitle = Ui.Text("Playing order", 15, Theme.Text, FontWeights.SemiBold);
+            lTitle.Margin = new Thickness(0, 16, 0, 4);
+            page.Children.Add(lTitle);
+            page.Children.Add(listPanel);
+
+            render = () =>
+            {
+                ((TextBlock)header.Children[0]).Text = $"Playlist · {_list.Count} file{(_list.Count == 1 ? "" : "s")}";
+                queuePanel.Children.Clear();
+                if (_upNext.Count == 0)
+                    queuePanel.Children.Add(Ui.Text("Nothing queued. Choose “Play next” or “Add” on a file below, or drop files on the player.", 12.5, Theme.SubText, wrap: true));
+                for (int i = 0; i < _upNext.Count; i++) queuePanel.Children.Add(QueueRow(i, queuePanel, render));
+                if (_upNext.Count > 1)
+                {
+                    var clear = new GlassButton(Glyph.Delete, "Clear Up next") { HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 4, 0, 0) };
+                    clear.Click += () => { _upNext.Clear(); UpdateNextButton(); render(); };
+                    queuePanel.Children.Add(clear);
+                }
+                listPanel.Children.Clear();
+                for (int i = 0; i < _list.Count && i < 2000; i++) listPanel.Children.Add(ListRow(i, () => { done(true); }, render));
+            };
+            render();
+
+            var ok = new GlassButton(null, "Done", accent: true);
+            ok.Click += () => done(true);
+            var dock = new DockPanel();
+            var buttons = SheetHost.Buttons(ok);
+            DockPanel.SetDock(buttons, Dock.Bottom);
+            dock.Children.Add(buttons);
+            var scroll = new ScrollViewer { Content = page, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, PanningMode = PanningMode.VerticalOnly };
+            dock.Children.Add(scroll);
+            // Start with the playing file in view.
+            scroll.Loaded += (_, _) =>
+            {
+                if (_index >= 0 && _index < listPanel.Children.Count && listPanel.Children[_index] is FrameworkElement row)
+                    try { row.BringIntoView(); } catch { }
+            };
+            return dock;
+        }, 640);
+        ShowControls();
+    }
+
+    void AddFilesDialog()
+    {
+        var dlg = new Arctolite.UI.ArctolitePicker.OpenFileDialog { Title = "Add to Up next", Filter = PlayerEngine.DialogFilter, Multiselect = true };
+        if (_list.Count > 0) dlg.InitialDirectory = Path.GetDirectoryName(_list[_index]);
+        if (dlg.ShowDialog(this) != true) return;
+        var media = ExpandPlaylists(dlg.FileNames).Where(f => File.Exists(f) && PlayerEngine.IsMedia(f)).ToList();
+        if (_list.Count == 0) { Open(media); return; }
+        _upNext.AddRange(media);
+        UpdateNextButton();
+        Flash(media.Count == 1 ? "Added to Up next" : $"{media.Count} added to Up next");
+    }
+
+    static TextBlock RowName(string path, bool current)
+    {
+        var t = Ui.Text(Path.GetFileNameWithoutExtension(path), 15, current ? Theme.AccentInk : Theme.Text, current ? FontWeights.SemiBold : FontWeights.Normal);
+        t.TextTrimming = TextTrimming.CharacterEllipsis;
+        t.VerticalAlignment = VerticalAlignment.Center;
+        return t;
+    }
+
+    static GlassButton RowButton(string glyph, string name, Action act, double size = 44)
+    {
+        var b = new GlassButton(glyph, null, circle: true, glyphSize: 15) { Width = size, Height = size, MinWidth = size, MinHeight = size, Margin = new Thickness(6, 0, 0, 0) };
+        AutomationProperties.SetName(b, name);
+        b.ToolTip = name;
+        b.Click += act;
+        return b;
+    }
+
+    /// <summary>A file in the playing order: tap to play it; Play next; Add to Up next.</summary>
+    FrameworkElement ListRow(int i, Action closeSheet, Action render)
+    {
+        var path = _list[i];
+        bool current = i == _index;
+        var row = new DockPanel { MinHeight = 52, Margin = new Thickness(0, 0, 0, 4) };
+        var actions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        if (!current)
+        {
+            actions.Children.Add(RowButton("", "Play next", () => { _upNext.Insert(0, path); UpdateNextButton(); Flash("Plays next"); render(); }));
+            actions.Children.Add(RowButton(Glyph.Add, "Add to Up next", () => { _upNext.Add(path); UpdateNextButton(); Flash("Added to Up next"); render(); }));
+        }
+        DockPanel.SetDock(actions, Dock.Right);
+        row.Children.Add(actions);
+        var play = new GlassButton(current ? Glyph.Play : null, null) { HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignmentLeft = true, MinHeight = 52, Background = current ? Theme.GlassFill : Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(12, 0, 12, 0) };
+        var name = RowName(path, current);
+        if (play.Child is StackPanel content) { name.Margin = new Thickness(current ? 10 : 0, 0, 0, 0); content.Children.Add(name); }
+        AutomationProperties.SetName(play, (current ? "Playing: " : "Play ") + name.Text);
+        play.Click += () =>
+        {
+            if (current) return;
+            _index = i;
+            closeSheet();
+            Load();
+        };
+        row.Children.Add(play);
+        return row;
+    }
+
+    /// <summary>A queued file: drag the handle to reorder (finger or mouse), tap ✕ to remove.</summary>
+    FrameworkElement QueueRow(int i, StackPanel panel, Action render)
+    {
+        var path = _upNext[i];
+        var row = new DockPanel { MinHeight = 52, Margin = new Thickness(0, 0, 0, 4), Background = Brushes.Transparent };
+        var move = new TranslateTransform();
+        row.RenderTransform = move;
+        var grip = new Border { Width = 48, Height = 48, Background = Brushes.Transparent, Cursor = Cursors.SizeNS, Child = Ui.Icon("", 18, Theme.SubText) };
+        ((TextBlock)grip.Child).HorizontalAlignment = HorizontalAlignment.Center;
+        ((TextBlock)grip.Child).VerticalAlignment = VerticalAlignment.Center;
+        AutomationProperties.SetName(grip, "Drag to reorder");
+        DockPanel.SetDock(grip, Dock.Left);
+        row.Children.Add(grip);
+        var remove = RowButton(Glyph.Close, "Remove from Up next", () => { if (i < _upNext.Count) _upNext.RemoveAt(i); UpdateNextButton(); render(); });
+        DockPanel.SetDock(remove, Dock.Right);
+        row.Children.Add(remove);
+        var name = RowName(path, false);
+        name.Margin = new Thickness(6, 0, 0, 0);
+        row.Children.Add(name);
+
+        // Dragging: the row follows the pointer; on release it moves to the slot it was dropped on.
+        double startY = 0, rowH = 56;
+        bool dragging = false;
+        void Begin() { dragging = true; rowH = Math.Max(40, row.ActualHeight + 4); Panel.SetZIndex(row, 10); row.Opacity = 0.9; }
+        void MoveTo(double dy) { if (dragging) move.Y = dy; }
+        void End(double dy)
+        {
+            if (!dragging) return;
+            dragging = false;
+            move.Y = 0;
+            row.Opacity = 1;
+            Panel.SetZIndex(row, 0);
+            int to = Math.Clamp(i + (int)Math.Round(dy / rowH), 0, _upNext.Count - 1);
+            if (to != i && i < _upNext.Count) { var item = _upNext[i]; _upNext.RemoveAt(i); _upNext.Insert(to, item); }
+            render();
+        }
+        bool byMouse = false;
+        grip.MouseLeftButtonDown += (_, e) => { if (Ui.FromTouch(e)) return; e.Handled = true; startY = e.GetPosition(panel).Y; byMouse = true; Begin(); grip.CaptureMouse(); };
+        grip.MouseMove += (_, e) => { if (byMouse && dragging) MoveTo(e.GetPosition(panel).Y - startY); };
+        grip.MouseLeftButtonUp += (_, e) => { if (!byMouse) return; MoveTo(e.GetPosition(panel).Y - startY); grip.ReleaseMouseCapture(); };
+        grip.LostMouseCapture += (_, _) => { if (!byMouse) return; byMouse = false; End(move.Y); }; // released, or taken away (another window)
+        // Fingers: the handle has its own manipulation, so the sheet doesn't scroll instead.
+        grip.IsManipulationEnabled = true;
+        grip.ManipulationStarting += (_, e) => { e.ManipulationContainer = panel; e.Mode = ManipulationModes.TranslateY; e.Handled = true; };
+        grip.ManipulationStarted += (_, e) => { Begin(); e.Handled = true; };
+        grip.ManipulationDelta += (_, e) => { MoveTo(e.CumulativeManipulation.Translation.Y); e.Handled = true; };
+        grip.ManipulationCompleted += (_, e) => { End(e.TotalManipulation.Translation.Y); e.Handled = true; };
+        grip.ManipulationBoundaryFeedback += (_, e) => e.Handled = true;
+        return row;
+    }
+}
