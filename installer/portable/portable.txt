@@ -1,0 +1,7 @@
+This file makes Arctolite portable.
+
+While portable.txt sits next to Arctolite.exe, Arctolite keeps all its settings and app data in the
+ArctoliteLaunchData folder beside it, never installs itself and never registers with Windows (no startup
+entry, shortcuts, taskbar pin, default apps or Open with entries).
+
+Delete this file (and the ArctoliteLaunchData folder) to use Arctolite normally.

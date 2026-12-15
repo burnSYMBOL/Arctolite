@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Live check of Arctolite AI's built-in tools against the real (free, keyless) services. Not part of Arctolite.slnx.
+       From the repo root, "dotnet run" with project tools/AIToolsSmoke runs every internet tool once;
+       pass questions after the usual double dash to route and run those instead. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AIToolsSmoke</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Arctolite.Core\Arctolite.Core.csproj" />
+  </ItemGroup>
+</Project>

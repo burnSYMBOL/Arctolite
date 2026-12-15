@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Renders the Arctolite app icons (.ico + PNG) and the animated GitHub SVG banners with SkiaSharp.
+       Not part of Arctolite.slnx. Run from the repo root with: dotnet run (project tools/IconGen) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>IconGen</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- SkiaSharp 4 marks the mutable SKPath API obsolete in favour of SKPathBuilder; it still works fine here. -->
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.159.0" />
+  </ItemGroup>
+</Project>
