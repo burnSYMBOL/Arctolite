@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Renders still previews of the Almanac Moon (Core MoonRender) and the Weather live sky (Core WeatherScene) to PNG
+       with SkiaSharp, so they can be checked on any OS. Not part of Arctolite.slnx.
+       Run from the repo root: dotnet run (project tools/SkyPreview), argument: the output folder -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Arctolite.Core\Arctolite.Core.csproj" />
+    <!-- The app's own Skia sky renderer (no WPF in it), so the previews are exactly what Weather draws. -->
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\Weather\SkySkia.cs" Link="SkySkia.cs" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.159.0" />
+  </ItemGroup>
+</Project>

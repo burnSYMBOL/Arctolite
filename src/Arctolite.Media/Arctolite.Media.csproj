@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    The VLC engine (libVLC 3, LGPL-2.1-or-later) for Arctolite Player, packed as one zip inside this assembly.
+    It's unpacked to the user's data folder the first time the player opens, so Arctolite Launch itself starts as fast
+    as before. The zip matches the target: win-arm64 builds carry the ARM64 engine, everything else x64.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <IsRidAgnostic>false</IsRidAgnostic>
+    <AssemblyName>Arctolite.Media</AssemblyName>
+    <RootNamespace>Arctolite.Media</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
+  </ItemGroup>
+  <Target Name="PackLibVlc" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <VlcArch Condition="'$(RuntimeIdentifier)' == 'win-arm64'">arm64</VlcArch>
+      <VlcArch Condition="'$(VlcArch)' == ''">x64</VlcArch>
+      <VlcSrc>$(PkgVideoLAN_LibVLC_Windows)/build/$(VlcArch)</VlcSrc>
+      <VlcStage>$(MSBuildProjectDirectory)/obj/vlcstage/$(VlcArch)</VlcStage>
+      <VlcZip>$(MSBuildProjectDirectory)/obj/libvlc-3.0.24-$(VlcArch).zip</VlcZip>
+    </PropertyGroup>
+    <ItemGroup>
+      <VlcRoot Include="$(VlcSrc)/libvlc.dll;$(VlcSrc)/libvlccore.dll" />
+      <VlcPlugins Include="$(VlcSrc)/plugins/**/*.dll" />
+      <VlcLua Include="$(VlcSrc)/lua/**/*" />
+      <VlcHrtf Include="$(VlcSrc)/hrtfs/**/*" />
+    </ItemGroup>
+    <Copy Condition="!Exists('$(VlcZip)')" SourceFiles="@(VlcRoot)" DestinationFolder="$(VlcStage)" />
+    <Copy Condition="!Exists('$(VlcZip)')" SourceFiles="@(VlcPlugins)" DestinationFiles="@(VlcPlugins->'$(VlcStage)/plugins/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy Condition="!Exists('$(VlcZip)')" SourceFiles="@(VlcLua)" DestinationFiles="@(VlcLua->'$(VlcStage)/lua/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <Copy Condition="!Exists('$(VlcZip)')" SourceFiles="@(VlcHrtf)" DestinationFiles="@(VlcHrtf->'$(VlcStage)/hrtfs/%(RecursiveDir)%(Filename)%(Extension)')" />
+    <ZipDirectory Condition="!Exists('$(VlcZip)')" SourceDirectory="$(VlcStage)" DestinationFile="$(VlcZip)" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(VlcZip)" LogicalName="libvlc.zip" />
+    </ItemGroup>
+  </Target>
+</Project>
