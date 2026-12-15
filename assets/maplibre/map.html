@@ -1,0 +1,136 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Arctolite Maps</title>
+<link rel="stylesheet" href="maplibre-gl.css">
+<style>
+  html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; touch-action: none; }
+  body { background: #e8e4dc; font-family: "Segoe UI Variable", "Segoe UI", sans-serif; }
+  body.dark { background: #1b1b1d; }
+  .maplibregl-ctrl-attrib { font-size: 12px; }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="maplibre-gl.js"></script>
+<script>
+// Arctolite Maps' OpenStreetMap view. Everything it loads comes from Arctolite (this host), which answers from the
+// downloaded areas or, online, from OpenFreeMap. It talks to the window through window.chrome.webview messages.
+(() => {
+  const BASE = location.origin + '/';
+  const q = new URLSearchParams(location.search);
+  const theme = q.get('theme') === 'dark' ? 'dark' : 'light';
+  let accent = q.get('accent') || '#2f7cf6';
+  if (theme === 'dark') document.body.classList.add('dark');
+  const host = window.chrome && window.chrome.webview;
+  const post = m => { try { host && host.postMessage(m); } catch (e) {} };
+
+  maplibregl.addProtocol('arcto', async (params, abort) => {
+    const r = await fetch(params.url.replace('arcto://', BASE), { signal: abort.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    if (params.type === 'json') return { data: await r.json() };
+    return { data: await r.arrayBuffer() };
+  });
+
+  const num = (v, d) => { const n = parseFloat(v); return isFinite(n) ? n : d; };
+  const map = new maplibregl.Map({
+    container: 'map',
+    style: BASE + 'style/' + theme + '.json',
+    center: [num(q.get('lon'), 0), num(q.get('lat'), 20)],
+    zoom: num(q.get('z'), 2),
+    maxZoom: 19,
+    attributionControl: { compact: true },
+    localIdeographFontFamily: "'Microsoft YaHei UI', 'Yu Gothic UI', 'Malgun Gothic', sans-serif",
+    dragRotate: false,
+    pitchWithRotate: false,
+    touchPitch: false,
+    fadeDuration: 100,
+  });
+  map.touchZoomRotate.disableRotation();
+
+  const empty = () => ({ type: 'FeatureCollection', features: [] });
+  const data = { pins: empty(), pois: empty(), areas: empty(), pick: empty(), me: empty() };
+
+  function addOverlays() {
+    for (const k of Object.keys(data)) if (!map.getSource(k)) map.addSource(k, { type: 'geojson', data: data[k] });
+    const add = l => { if (!map.getLayer(l.id)) map.addLayer(l); };
+    add({ id: 'areas-line', type: 'line', source: 'areas', paint: { 'line-color': accent, 'line-width': 2, 'line-dasharray': [2, 2], 'line-opacity': 0.7 } });
+    add({ id: 'pick-fill', type: 'fill', source: 'pick', paint: { 'fill-color': accent, 'fill-opacity': 0.12 } });
+    add({ id: 'pick-line', type: 'line', source: 'pick', paint: { 'line-color': accent, 'line-width': 3 } });
+    add({ id: 'pois-dot', type: 'circle', source: 'pois', paint: {
+      'circle-radius': 9, 'circle-color': ['case', ['==', ['get', 'open'], 'open'], '#2e9d57', ['==', ['get', 'open'], 'closed'], '#c0392b', '#7a7a80'],
+      'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2 } });
+    add({ id: 'pois-label', type: 'symbol', source: 'pois', layout: {
+      'text-field': ['get', 'name'], 'text-font': ['Noto Sans Regular'], 'text-size': 13, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true },
+      paint: { 'text-color': theme === 'dark' ? '#f2f2f2' : '#202024', 'text-halo-color': theme === 'dark' ? '#000000' : '#ffffff', 'text-halo-width': 1.5 } });
+    add({ id: 'pins-dot', type: 'circle', source: 'pins', paint: {
+      'circle-radius': 11, 'circle-color': accent, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } });
+    add({ id: 'pins-label', type: 'symbol', source: 'pins', layout: {
+      'text-field': ['get', 'name'], 'text-font': ['Noto Sans Bold'], 'text-size': 14, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-optional': true },
+      paint: { 'text-color': theme === 'dark' ? '#ffffff' : '#111114', 'text-halo-color': theme === 'dark' ? '#000000' : '#ffffff', 'text-halo-width': 1.8 } });
+    add({ id: 'me-halo', type: 'circle', source: 'me', paint: { 'circle-radius': 22, 'circle-color': '#2f7cf6', 'circle-opacity': 0.18 } });
+    add({ id: 'me-dot', type: 'circle', source: 'me', paint: { 'circle-radius': 8, 'circle-color': '#2f7cf6', 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } });
+  }
+
+  function set(k, fc) { data[k] = fc || empty(); const s = map.getSource(k); if (s) s.setData(data[k]); }
+
+  function view() {
+    const c = map.getCenter(), b = map.getBounds();
+    post({ type: 'moved', lat: c.lat, lon: c.lng, zoom: map.getZoom(), bounds: [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()],
+           width: map.getContainer().clientWidth, height: map.getContainer().clientHeight });
+  }
+
+  map.on('load', () => { addOverlays(); view(); post({ type: 'ready' }); });
+  map.on('styledata', () => { if (map.isStyleLoaded()) addOverlays(); });
+  map.on('moveend', view);
+  map.on('error', e => { const m = e && e.error && e.error.message; if (m && !/HTTP 404|AbortError/.test(m)) post({ type: 'error', message: m }); });
+
+  // A tap near a pin or a place opens it (a 44-pixel target for fingers).
+  map.on('click', e => {
+    const p = e.point, box = [[p.x - 22, p.y - 22], [p.x + 22, p.y + 22]];
+    const hit = map.queryRenderedFeatures(box, { layers: ['pins-dot', 'pois-dot'].filter(l => map.getLayer(l)) });
+    if (hit.length) {
+      const f = hit[0];
+      post({ type: f.layer.id === 'pins-dot' ? 'pin' : 'poi', id: String(f.properties.id) });
+    }
+  });
+
+  // Touch and hold (or right-click) a spot: the window offers to save it.
+  let holdTimer = null, holdStart = null;
+  const press = (lngLat) => post({ type: 'press', lat: lngLat.lat, lon: lngLat.lng });
+  map.on('contextmenu', e => press(e.lngLat));
+  map.on('touchstart', e => {
+    if (e.originalEvent.touches.length !== 1) { clearTimeout(holdTimer); return; }
+    holdStart = e.point; const ll = e.lngLat;
+    clearTimeout(holdTimer); holdTimer = setTimeout(() => press(ll), 650);
+  });
+  map.on('touchmove', e => { if (holdStart && (Math.abs(e.point.x - holdStart.x) > 10 || Math.abs(e.point.y - holdStart.y) > 10)) clearTimeout(holdTimer); });
+  map.on('touchend', () => clearTimeout(holdTimer));
+  map.on('touchcancel', () => clearTimeout(holdTimer));
+
+  host && host.addEventListener('message', ev => {
+    const m = ev.data || {};
+    switch (m.cmd) {
+      case 'view': map.easeTo({ center: [m.lon, m.lat], zoom: m.zoom != null ? m.zoom : map.getZoom(), duration: m.instant ? 0 : 600 }); break;
+      case 'zoom': map.easeTo({ zoom: map.getZoom() + m.delta, duration: 250 }); break;
+      case 'fit': map.fitBounds([[m.bounds[0], m.bounds[1]], [m.bounds[2], m.bounds[3]]], { padding: 40, duration: 600, maxZoom: 17 }); break;
+      case 'pins': set('pins', m.data); break;
+      case 'pois': set('pois', m.data); break;
+      case 'areas': set('areas', m.data); break;
+      case 'pick': set('pick', m.data); break;
+      case 'me': set('me', m.data); break;
+      case 'accent':
+        accent = m.color;
+        for (const [l, p] of [['pins-dot', 'circle-color'], ['pick-line', 'line-color'], ['pick-fill', 'fill-color'], ['areas-line', 'line-color']])
+          if (map.getLayer(l)) map.setPaintProperty(l, p, accent);
+        break;
+      case 'reload': map.setStyle(BASE + 'style/' + theme + '.json?' + Date.now()); break;
+      case 'view?': view(); break;
+    }
+  });
+})();
+</script>
+</body>
+</html>

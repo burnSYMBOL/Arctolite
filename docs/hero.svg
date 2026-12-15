@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 420" width="960" height="420" role="img" aria-label="Arctolite Launch: a liquid-glass, touch-first app launcher for Windows 11">
+  <title>Arctolite Launch</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1f3b"/>
+      <stop offset="0.5" stop-color="#3b2a6b"/>
+      <stop offset="1" stop-color="#0f4c6e"/>
+    </linearGradient>
+    <radialGradient id="blobA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ff7ad9" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#ff7ad9" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blobB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4fd1ff" stop-opacity="0.7"/>
+      <stop offset="1" stop-color="#4fd1ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="0.7" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.5"/>
+    </linearGradient>
+    <linearGradient id="i1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8dff"/><stop offset="1" stop-color="#7b4dff"/></linearGradient>
+    <linearGradient id="i2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient>
+    <linearGradient id="i3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ec48d"/><stop offset="1" stop-color="#1e8ec9"/></linearGradient>
+    <linearGradient id="i4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7b731"/><stop offset="1" stop-color="#f06b2a"/></linearGradient>
+    <linearGradient id="i5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b59ff"/><stop offset="1" stop-color="#e04fc8"/></linearGradient>
+    <linearGradient id="i6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#36d1dc"/><stop offset="1" stop-color="#5b86e5"/></linearGradient>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity="0.35"/></filter>
+    <style>
+      .pop { transform-box: fill-box; transform-origin: center; animation: pop 6s cubic-bezier(.34,1.56,.64,1) infinite; opacity: 0; }
+      @keyframes pop { 0% { transform: scale(.6); opacity: 0 } 8% { transform: scale(1); opacity: 1 } 88% { transform: scale(1); opacity: 1 } 96%,100% { transform: scale(.85); opacity: 0 } }
+      .d1{animation-delay:.05s}.d2{animation-delay:.12s}.d3{animation-delay:.19s}.d4{animation-delay:.26s}.d5{animation-delay:.33s}.d6{animation-delay:.40s}
+      .d7{animation-delay:.47s}.d8{animation-delay:.54s}.d9{animation-delay:.61s}.d10{animation-delay:.68s}.d11{animation-delay:.75s}.d12{animation-delay:.82s}
+      .bounce { transform-box: fill-box; transform-origin: bottom center; animation: bounce 3s ease-in-out infinite; }
+      @keyframes bounce { 0%,60%,100% { transform: translateY(0) } 68% { transform: translateY(-22px) } 76% { transform: translateY(0) } 82% { transform: translateY(-10px) } 88% { transform: translateY(0) } }
+      .mag { transform-box: fill-box; transform-origin: bottom center; animation: mag 4s ease-in-out infinite; }
+      @keyframes mag { 0%,100% { transform: scale(1) } 40%,60% { transform: scale(1.35) } }
+      .sheen { animation: sheen 5s ease-in-out infinite; }
+      @keyframes sheen { 0% { transform: translateX(-420px) } 60%,100% { transform: translateX(980px) } }
+      .drift1 { animation: drift1 14s ease-in-out infinite alternate; }
+      .drift2 { animation: drift2 18s ease-in-out infinite alternate; }
+      @keyframes drift1 { from { transform: translate(0,0) } to { transform: translate(120px,40px) } }
+      @keyframes drift2 { from { transform: translate(0,0) } to { transform: translate(-140px,-30px) } }
+      .title { font: 700 44px 'Segoe UI Variable Display','Segoe UI',system-ui,sans-serif; fill: #fff; }
+      .tag { font: 400 17px 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif; fill: #e8e8ff; opacity: .9; }
+      @media (prefers-reduced-motion: reduce) { .pop,.bounce,.mag,.sheen,.drift1,.drift2 { animation: none; opacity: 1 } }
+    </style>
+    <clipPath id="panelClip"><rect x="380" y="40" width="540" height="300" rx="30"/></clipPath>
+  </defs>
+
+  <rect width="960" height="420" rx="24" fill="url(#bg)"/>
+  <g filter="url(#blur)">
+    <circle class="drift1" cx="250" cy="120" r="140" fill="url(#blobA)"/>
+    <circle class="drift2" cx="760" cy="300" r="170" fill="url(#blobB)"/>
+  </g>
+
+  <text x="44" y="150" class="title">Arctolite Launch</text>
+  <text x="46" y="186" class="tag">A liquid-glass, touch-first app</text>
+  <text x="46" y="210" class="tag">launcher for Windows 11.</text>
+  <text x="46" y="246" class="tag" opacity=".75">Dock · window bar · snap layouts</text>
+  <text x="46" y="270" class="tag" opacity=".75">smart folders · stacks · and more</text>
+
+  <!-- glass home screen -->
+  <g filter="url(#shadow)">
+    <rect x="380" y="40" width="540" height="300" rx="30" fill="url(#glass)" stroke="url(#rim)" stroke-width="1.5"/>
+  </g>
+  <g clip-path="url(#panelClip)">
+    <rect class="sheen" x="380" y="40" width="120" height="300" fill="#ffffff" opacity="0.08" transform="skewX(-20)"/>
+  </g>
+
+  <!-- app icons: 6 x 2 grid -->
+  <g>
+    <rect class="pop d1"  x="414" y="70"  width="56" height="56" rx="14" fill="url(#i1)"/>
+    <rect class="pop d2"  x="496" y="70"  width="56" height="56" rx="14" fill="url(#i2)"/>
+    <rect class="pop d3"  x="578" y="70"  width="56" height="56" rx="14" fill="url(#i3)"/>
+    <rect class="pop d4"  x="660" y="70"  width="56" height="56" rx="14" fill="url(#i4)"/>
+    <rect class="pop d5"  x="742" y="70"  width="56" height="56" rx="14" fill="url(#i5)"/>
+    <rect class="pop d6"  x="824" y="70"  width="56" height="56" rx="14" fill="url(#i6)"/>
+    <rect class="pop d7"  x="414" y="150" width="56" height="56" rx="14" fill="url(#i3)"/>
+    <rect class="pop d8"  x="496" y="150" width="56" height="56" rx="14" fill="url(#i5)"/>
+    <rect class="pop d9"  x="578" y="150" width="56" height="56" rx="14" fill="url(#i1)"/>
+    <rect class="pop d10" x="660" y="150" width="56" height="56" rx="14" fill="url(#i6)"/>
+    <!-- a folder -->
+    <g class="pop d11">
+      <rect x="742" y="150" width="56" height="56" rx="14" fill="#ffffff" fill-opacity="0.18" stroke="#ffffff" stroke-opacity="0.45"/>
+      <rect x="750" y="158" width="16" height="16" rx="4" fill="url(#i2)"/><rect x="772" y="158" width="16" height="16" rx="4" fill="url(#i3)"/>
+      <rect x="750" y="180" width="16" height="16" rx="4" fill="url(#i4)"/><rect x="772" y="180" width="16" height="16" rx="4" fill="url(#i1)"/>
+    </g>
+    <rect class="pop d12" x="824" y="150" width="56" height="56" rx="14" fill="url(#i4)"/>
+  </g>
+
+  <!-- dock -->
+  <rect x="470" y="256" width="360" height="66" rx="22" fill="#ffffff" fill-opacity="0.16" stroke="url(#rim)" stroke-width="1.2"/>
+  <rect class="mag" x="490" y="266" width="44" height="44" rx="11" fill="url(#i6)"/>
+  <rect class="bounce" x="548" y="266" width="44" height="44" rx="11" fill="url(#i2)"/>
+  <rect x="606" y="266" width="44" height="44" rx="11" fill="url(#i1)"/>
+  <rect x="664" y="266" width="44" height="44" rx="11" fill="url(#i3)"/>
+  <line x1="722" y1="272" x2="722" y2="304" stroke="#fff" stroke-opacity="0.35"/>
+  <rect x="736" y="266" width="44" height="44" rx="11" fill="#ffffff" fill-opacity="0.2"/>
+  <path d="M746 282h10l4 4h14v16h-28z" fill="#ffd36b"/>
+  <circle cx="570" cy="316" r="2.5" fill="#fff"/><circle cx="628" cy="316" r="2.5" fill="#fff"/>
+
+  <!-- window bar -->
+  <rect x="380" y="356" width="540" height="40" rx="14" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-opacity="0.25"/>
+  <rect x="392" y="364" width="24" height="24" rx="6" fill="url(#i1)"/><rect x="422" y="370" width="90" height="10" rx="5" fill="#fff" fill-opacity="0.6"/>
+  <rect x="530" y="364" width="24" height="24" rx="6" fill="url(#i2)"/><rect x="560" y="370" width="110" height="10" rx="5" fill="#fff" fill-opacity="0.45"/>
+  <rect x="690" y="364" width="24" height="24" rx="6" fill="url(#i3)"/><rect x="720" y="370" width="80" height="10" rx="5" fill="#fff" fill-opacity="0.45"/>
+  <rect x="402" y="390" width="20" height="3" rx="1.5" fill="#7fb2ff"/>
+</svg>

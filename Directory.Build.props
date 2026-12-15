@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>3.22.2</Version>
+    <Company>Arctolite</Company>
+    <Product>Arctolite</Product>
+    <Copyright>© 2026 Arctolite</Copyright>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CA1416;SYSLIB1054;CS8981</NoWarn>
+  </PropertyGroup>
+</Project>
