@@ -1,0 +1,108 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Arctolite: the launcher with every Arctolite app built in. One exe, Arctolite.exe (the project folder keeps its
+       old name; the data folder, taskbar identity and registry entries keep the id "ArctoliteLaunch"). -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>Arctolite</RootNamespace>
+    <AssemblyName>Arctolite</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Opt-in: the same manifest plus the <msix> element that takes the identity package's identity (Windows
+         notifications in Arctolite). See docs/NOTIFICATIONS.md. -->
+    <ApplicationManifest Condition="'$(ArctoliteIdentity)' == 'true'">app.identity.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\apps\ArctoliteLaunch.ico</ApplicationIcon>
+    <StartupObject>Arctolite.Program</StartupObject>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <TieredPGO>true</TieredPGO>
+    <!-- 3.18 memory: background (concurrent) GC stays on (the default, stated so it isn't lost); tiered compilation
+         keeps its defaults. System.GC.ConserveMemory is deliberately NOT set: it makes the GC compact the large-object
+         heap (wallpapers, icons, photos) with blocking collections while you use the app, i.e. visible hitches. The
+         same memory is given back without that by the one compacting collection after two minutes in the background
+         (Services/IdleMemory.cs). -->
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Settings › About shows the day the exe was built (the version itself comes from Directory.Build.props). -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>BuildDate</_Parameter1>
+      <_Parameter2>$([System.DateTime]::UtcNow.ToString("yyyy-MM-dd"))</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Use the WM_POINTER touch stack instead of the legacy WISP pen thread, which can crash when the touchscreen
+         is powered off and on (display sleep, standby). -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.EnablePointerSupport" Value="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="10.0.0" />
+    <!-- Arctolite Player: the managed side of libVLC (the engine itself is in Arctolite.Media). -->
+    <PackageReference Include="LibVLCSharp" Version="3.10.2" />
+    <!-- Arctolite Browser: the Edge (Chromium) engine that's part of Windows. -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <!-- Arctolite Photos: animated WebP (Skia). -->
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="4.159.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Arctolite Photos: HEIC/HEIF, AVIF, JPEG XL and camera RAW when Windows' own codecs (the Store extensions) aren't
+         installed. ImageMagick with libheif, libjxl and LibRaw; only the native library for the published runtime ships
+         (win-x64 or win-arm64, about 15 MB compressed in the single file). Loaded only when Windows can't decode a picture. -->
+    <PackageReference Include="Magick.NET-Q8-AnyCPU" Version="15.1.1" />
+    <!-- Arctolite Notes: the code editor component (syntax colours, folding, rectangular selection). -->
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120" />
+    <!-- Arctolite Music: reads song tags, cover art and lyrics (mp3, m4a, flac, ogg, opus, wav, wma). -->
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+    <!-- Arctolite Camera: the QR code and barcode decoder (managed only, no System.Drawing). -->
+    <PackageReference Include="ZXing.Net" Version="0.16.10" />
+    <!-- Arctolite Mail: IMAP/SMTP (MailKit + MimeKit) and Windows DPAPI for the saved passwords and sign-in tokens. -->
+    <PackageReference Include="MailKit" Version="4.18.2" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
+    <!-- Arctolite Reader: a PDF's text (search) and outline (contents); Windows' PDF engine only draws pages. -->
+    <PackageReference Include="PdfPig" Version="0.1.16" />
+    <!-- Natural HD voices (Kokoro): sherpa-onnx's managed wrapper (Apache-2.0). Its native part (sherpa-onnx-c-api.dll
+         and onnxruntime.dll, ~22 MB) is NOT shipped in the exe: it's downloaded with the Kokoro model the first time
+         (UI/Voices/KokoroEngine.cs), so every runtime package is excluded here. -->
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="2.0.3" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.win-x64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.win-arm64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.win-x86" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.linux-x64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.linux-arm64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.osx-x64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.osx-arm64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.android-x64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.android-arm64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
+    <!-- The Kokoro model comes as .tar.bz2: SharpZipLib (MIT) reads bzip2 (the tar itself is .NET's System.Formats.Tar). -->
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Arctolite.Core\Arctolite.Core.csproj" />
+    <!-- Arctolite Player's video engine (libVLC). -->
+    <ProjectReference Include="..\Arctolite.Media\Arctolite.Media.csproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\assets\Arctolite.ico" Link="Assets\Arctolite.ico" />
+    <!-- Inter (SIL Open Font License 1.1): the San Francisco-like font used when SF Pro isn't installed. -->
+    <Resource Include="Fonts\*.ttf" />
+    <None Include="Fonts\Inter-LICENSE.txt" />
+    <EmbeddedResource Include="..\..\assets\Arctolite.ico" LogicalName="Arctolite.ico" />
+    <!-- Every app's icon (16-256 px, each size drawn for that size by tools/IconGen): app windows, the taskbar,
+         Home and dock shortcuts and pins use these instead of drawing a 256 px icon and scaling it (UI/AppIcons.cs). -->
+    <EmbeddedResource Include="..\..\assets\apps\Arctolite*.ico" LogicalName="AppIcons.%(Filename).ico" />
+    <!-- Almanac / Calendar moon: NASA SVS CGI Moon Kit (public domain) LRO colour map, 2048 × 1024, and the 8-bit
+         elevation map, 1024 × 512, for the photographic moon (UI/Apps/Almanac/MoonDisc.cs, Core MoonRender). -->
+    <EmbeddedResource Include="..\..\assets\moon\*.jpg" LogicalName="Moon.%(Filename)%(Extension)" />
+    <!-- Maps' OpenStreetMap map: MapLibre GL JS 5.24.1 (BSD-3-Clause, npm tarball sha512 checked; see THIRD-PARTY-NOTICES)
+         and Arctolite's page around it (UI/Apps/Maps/MapsWindow.Osm.cs serves them to the web view). -->
+    <EmbeddedResource Include="..\..\assets\maplibre\*.js;..\..\assets\maplibre\*.css;..\..\assets\maplibre\*.html" LogicalName="MapLibre.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>
