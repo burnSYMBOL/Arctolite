@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Arctolite.Core/Arctolite.Core.csproj" />
+    <Project Path="src/ArctoliteLaunch/ArctoliteLaunch.csproj" />
+    <Project Path="src/Arctolite.Media/Arctolite.Media.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Arctolite.Tests/Arctolite.Tests.csproj" />
+  </Folder>
+</Solution>
