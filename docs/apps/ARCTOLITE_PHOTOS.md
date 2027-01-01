@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/photos-hero.svg" alt="Arctolite Photos" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/photos-hero.svg" alt="Arctolite Photos" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctolitePhotos.png" alt="Arctolite Photos icon" width="128">
+<img src="../../assets/apps/png/ArctolitePhotos.png" alt="Arctolite Photos icon" width="128">
 
 # Arctolite Photos
 
@@ -147,7 +147,7 @@ It runs the unit tests and builds `Arctolite.exe` for x64 and ARM64 into `dist/a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 It includes **Magick.NET** (Apache-2.0) with **ImageMagick** (ImageMagick License) and its format libraries, and **SkiaSharp / Skia / libwebp** (MIT / BSD-3-Clause).
 

@@ -81,7 +81,7 @@
     <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.osx-arm64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.android-x64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
     <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.android-arm64" Version="2.0.3" ExcludeAssets="all" PrivateAssets="all" />
-    <!-- The Kokoro model comes as .tar.bz2: SharpZipLib (MIT) reads bzip2 (the tar itself is .NET's System.Formats.Tar). -->
+    <!-- The speech recognition models come as .tar.bz2: SharpZipLib (MIT) reads bzip2 (the tar itself is .NET's System.Formats.Tar). -->
     <PackageReference Include="SharpZipLib" Version="1.4.2" />
   </ItemGroup>
   <ItemGroup>

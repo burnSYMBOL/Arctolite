@@ -25,26 +25,41 @@ public sealed record KokoroVoice(string Key, string Name, int Sid, string Locale
 
 /// <summary>
 /// Kokoro-82M (Apache-2.0, hexgrad) — "Natural HD" voices that run on this PC through sherpa-onnx (Apache-2.0,
-/// k2-fsa). One download (the sherpa-onnx package of the model, 350 MB) holds every voice: each is a speaker id. Only
+/// k2-fsa). One download (the sherpa-onnx package of the model, 366 MB) holds every voice: each is a speaker id. Only
 /// the English voices are offered (Kokoro's other languages need extra text rules sherpa-onnx 2 doesn't have).
 /// <para>
 /// The engine is the official NuGet build of sherpa-onnx (<see cref="RuntimeVersion"/>): the managed wrapper ships in
 /// Arctolite, and the native part (sherpa-onnx-c-api.dll and onnxruntime.dll, for x64 or ARM64) is downloaded with
 /// the model, straight from nuget.org. sherpa-onnx 2 reads English through the package's lexicons only (espeak-ng is
-/// no longer used, so the package's espeak-ng-data folder — GPL-3 data — is not even unpacked); words a lexicon lacks
+/// no longer used, so the package's espeak-ng-data folder — GPL-3 data — is not even downloaded); words a lexicon lacks
 /// are spelled into words it has first (<see cref="KokoroText"/>).
 /// </para>
-/// Sizes and SHA-256s were read from GitHub's and nuget.org's records and checked against the downloaded files.
+/// Sizes and SHA-256s were read from Hugging Face's and nuget.org's records and checked against the downloaded files.
 /// </summary>
 public static class KokoroCatalog
 {
     public const string ModelFolder = "kokoro-multi-lang-v1_0";
-    public const string ModelUrl = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2";
-    public const long ModelSize = 349_886_476;
-    public const string ModelSha = "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4";
 
-    /// <summary>The files used from the package (everything else, Chinese rules and espeak-ng data included, is skipped).</summary>
-    public static readonly IReadOnlyList<string> ModelFiles = new[] { "model.onnx", "voices.bin", "tokens.txt", "lexicon-us-en.txt", "lexicon-gb-en.txt", "LICENSE" };
+    /// <summary>
+    /// 3.22.4: the package's files one by one, from Hugging Face at a fixed revision, whose content can't change. Before,
+    /// they came as one archive from sherpa-onnx's release page; the publisher replaced it on 2026-12-26, and every new
+    /// download failed its integrity check. Only the files used are fetched (no Chinese rules, no espeak-ng data).
+    /// </summary>
+    public const string ModelRevision = "8da34122463e59320677a45b8b86ff182ba07c82";
+
+    /// <summary>The model comes last: while it isn't there, the voices don't count as downloaded.</summary>
+    public static readonly IReadOnlyList<(string Name, long Size, string Sha)> ModelFiles = new[]
+    {
+        ("LICENSE", 11_358L, "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"),
+        ("tokens.txt", 687L, "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425"),
+        ("lexicon-us-en.txt", 5_956_885L, "7daaab53a181be9885b853a8582bf1838186317e5dadacbcef9c426d6fa0da14"),
+        ("lexicon-gb-en.txt", 6_366_635L, "c4cbb37316f62210dff52718a7afcaae24f50c032cc75ab47ae67b831d1049e7"),
+        ("voices.bin", 28_200_960L, "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29"),
+        ("model.onnx", 325_560_556L, "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11"),
+    };
+
+    public static string ModelUrl(string file) => $"https://huggingface.co/csukuangfj/kokoro-multi-lang-v1_0/resolve/{ModelRevision}/{file}";
+    public static long ModelSize => ModelFiles.Sum(f => f.Size);
 
     public const string RuntimeVersion = "2.0.3";
     public const string RuntimeFolder = "sherpa-onnx-" + RuntimeVersion;

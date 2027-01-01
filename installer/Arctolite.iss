@@ -2,7 +2,7 @@
 ; Arctolite.exe also installs itself per-user on first run, so this is only needed for managed deployment.
 ; It installs into the same folder Arctolite Launch (up to 2.5) used; the first start of Arctolite.exe then moves
 ; pins, links and file types from the old ArctoliteLaunch.exe over and removes it.
-#define AppVersion "3.22.2"
+#define AppVersion "3.22.5"
 [Setup]
 AppId={{6B0C2C3E-4A8B-4C55-9E1F-1A3D2B6C7F10}
 AppName=Arctolite

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteMessages.png" alt="Arctolite Messages icon" width="128">
+<img src="../../assets/apps/png/ArctoliteMessages.png" alt="Arctolite Messages icon" width="128">
 
 # Arctolite Messages
 
@@ -140,6 +140,6 @@ The code is `src/ArctoliteLaunch/UI/Apps/Messages/` (the window, and `PhoneLinkS
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft or Apple. Phone Link is a trademark of Microsoft.</sub></div>

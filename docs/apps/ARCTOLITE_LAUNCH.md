@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/launch-hero.svg" alt="Arctolite" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/launch-hero.svg" alt="Arctolite" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteLaunch.png" alt="Arctolite icon" width="128">
+<img src="../../assets/apps/png/ArctoliteLaunch.png" alt="Arctolite icon" width="128">
 
 # Arctolite
 
@@ -223,7 +223,7 @@ The code is the whole of `src/ArctoliteLaunch` (the launcher, plus every app und
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 Arctolite bundles **libVLC** (LGPL-2.1+, unpacked as replaceable DLLs), **TagLib#** (LGPL-2.1, a separate DLL inside the bundle), **Magick.NET / ImageMagick**, **SkiaSharp**, **AvalonEdit**, **ZXing.Net**, **MailKit / MimeKit**, **BouncyCastle**, **PdfPig** and the **Inter** font (SIL OFL 1.1).
 

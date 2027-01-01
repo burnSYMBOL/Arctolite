@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/apps/png/ArctolitePodcasts.png" alt="Arctolite Podcasts icon" width="128">
+<img src="../../assets/apps/png/ArctolitePodcasts.png" alt="Arctolite Podcasts icon" width="128">
 
 # Arctolite Podcasts
 
@@ -129,6 +129,6 @@ It runs the unit tests and builds `Arctolite.exe` for x64 and ARM64 into `dist/a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md). Podcast names, artwork and episodes belong to their creators; chart and search data are provided by Apple.
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md). Podcast names, artwork and episodes belong to their creators; chart and search data are provided by Apple.
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft, Apple or Podbean.</sub></div>

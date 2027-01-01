@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteEdges.png" alt="Arctolite Edges icon" width="128">
+<img src="../../assets/apps/png/ArctoliteEdges.png" alt="Arctolite Edges icon" width="128">
 
 # Arctolite Edges
 
@@ -213,6 +213,6 @@ The edge handles, gestures, Assist and Orbit run these features through shared a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft or Apple.</sub></div>

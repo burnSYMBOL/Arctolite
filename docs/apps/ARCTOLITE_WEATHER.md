@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/weather-hero.svg" alt="Arctolite Weather" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/weather-hero.svg" alt="Arctolite Weather" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteWeather.png" alt="Arctolite Weather icon" width="128">
+<img src="../../assets/apps/png/ArctoliteWeather.png" alt="Arctolite Weather icon" width="128">
 
 # Arctolite Weather
 
@@ -112,7 +112,7 @@ It runs the unit tests and builds `Arctolite.exe` for x64 and ARM64 into `dist/a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 Weather data by **Open-Meteo.com** (CC BY 4.0). Radar © **RainViewer**. Map data © **OpenStreetMap** contributors, tiles © **CARTO**. The radar map uses **Leaflet** (BSD-2-Clause).
 

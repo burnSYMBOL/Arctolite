@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/camera-hero.svg" alt="Arctolite Camera" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/camera-hero.svg" alt="Arctolite Camera" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteCamera.png" alt="Arctolite Camera icon" width="128">
+<img src="../../assets/apps/png/ArctoliteCamera.png" alt="Arctolite Camera icon" width="128">
 
 # Arctolite Camera
 
@@ -118,7 +118,7 @@ It runs the unit tests, then builds `Arctolite.exe` (every app built in) for x64
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 QR and barcode reading uses **ZXing.Net** (Apache-2.0).
 

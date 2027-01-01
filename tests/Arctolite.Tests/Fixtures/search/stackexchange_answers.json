@@ -1,0 +1,5 @@
+{"items":[
+{"is_accepted":false,"score":120,"answer_id":11,"question_id":4260280,"body":"<p>Use a conditional expression: <code>[x if c else y for x in xs]</code>.</p>"},
+{"is_accepted":true,"score":40,"answer_id":12,"question_id":4260280,"body":"<p>The <code>if</code> after the <code>for</code> filters; the one before it chooses a value.</p>"},
+{"is_accepted":false,"score":300,"answer_id":13,"question_id":1247486,"body":"<p><code>map</code> may be faster with a builtin function; list comprehensions are clearer with a lambda.</p>"}
+],"has_more":false,"quota_max":300,"quota_remaining":290}

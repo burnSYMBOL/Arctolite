@@ -1315,6 +1315,8 @@ public sealed partial class SettingsPanel : Grid
              "• Backups, profiles, accessibility and privacy switches for the microphone and AI");
         Section("Updating");
         Info($"You have version {Storage.DisplayVersion}. To update, just open a newer {Brand.Name} exe (for example from Downloads): it closes this one, replaces it and starts again. Your apps, layout and settings stay as they are, and there's no need to uninstall first.");
+        Section("Credits"); // 3.22.3
+        Info("created by burnSYMBOL.com");
         if (Storage.IsInstalledCopy)
         {
             Section("Uninstall");

@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/music-hero.svg" alt="Arctolite Music" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/music-hero.svg" alt="Arctolite Music" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteMusic.png" alt="Arctolite Music icon" width="128">
+<img src="../../assets/apps/png/ArctoliteMusic.png" alt="Arctolite Music icon" width="128">
 
 # Arctolite Music
 
@@ -129,7 +129,7 @@ The code is `src/ArctoliteLaunch/UI/Apps/Music/`.
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 It reads tags with **TagLib#** © the TagLib# authors, under the **GNU LGPL 2.1**; it's dynamically linked as a separate DLL inside the single-file bundle, so it can be replaced.
 

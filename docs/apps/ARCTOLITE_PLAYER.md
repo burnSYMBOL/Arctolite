@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/player-hero.svg" alt="Arctolite Player" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/player-hero.svg" alt="Arctolite Player" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctolitePlayer.png" alt="Arctolite Player icon" width="128">
+<img src="../../assets/apps/png/ArctolitePlayer.png" alt="Arctolite Player icon" width="128">
 
 # Arctolite Player
 
@@ -157,7 +157,7 @@ It runs the unit tests and builds `Arctolite.exe` for x64 and ARM64 into `dist/a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 It includes **libVLC** © VideoLAN and the VLC authors, under the **GNU LGPL 2.1 or later** (https://www.videolan.org/legal.html); the engine is unpacked as separate DLLs you can replace.
 

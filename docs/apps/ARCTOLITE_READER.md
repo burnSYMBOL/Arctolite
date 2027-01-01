@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/reader-hero.svg" alt="Arctolite Reader" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/reader-hero.svg" alt="Arctolite Reader" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteReader.png" alt="Arctolite Reader icon" width="128">
+<img src="../../assets/apps/png/ArctoliteReader.png" alt="Arctolite Reader icon" width="128">
 
 # Arctolite Reader
 
@@ -128,7 +128,7 @@ It runs the unit tests and builds `Arctolite.exe` for x64 and ARM64 into `dist/a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 It uses **PdfPig** (Apache-2.0) to read PDF text and outlines, and **Microsoft Edge WebView2** for ePub, text and Markdown.
 

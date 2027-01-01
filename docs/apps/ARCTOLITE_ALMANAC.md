@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteAlmanac.png" alt="Arctolite Almanac icon" width="128">
+<img src="../../assets/apps/png/ArctoliteAlmanac.png" alt="Arctolite Almanac icon" width="128">
 
 # Arctolite Almanac
 
@@ -136,6 +136,6 @@ It runs the unit tests, then builds `Arctolite.exe` (every app built in) for x64
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Eclipse regions: *"Eclipse Predictions by Fred Espenak, NASA's GSFC"*. See [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Eclipse regions: *"Eclipse Predictions by Fred Espenak, NASA's GSFC"*. See [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft, Apple or NASA.</sub></div>

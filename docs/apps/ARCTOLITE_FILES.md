@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/files-hero.svg" alt="Arctolite Files" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/files-hero.svg" alt="Arctolite Files" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteFiles.png" alt="Arctolite Files icon" width="128">
+<img src="../../assets/apps/png/ArctoliteFiles.png" alt="Arctolite Files icon" width="128">
 
 # Arctolite Files
 
@@ -146,6 +146,6 @@ The code is `src/ArctoliteLaunch/UI/FilesWindow.cs`, `UI/FilePane*.cs`, `UI/File
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft or Apple.</sub></div>

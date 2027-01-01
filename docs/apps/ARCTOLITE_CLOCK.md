@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/clock-hero.svg" alt="Arctolite Clock" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/clock-hero.svg" alt="Arctolite Clock" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteClock.png" alt="Arctolite Clock icon" width="128">
+<img src="../../assets/apps/png/ArctoliteClock.png" alt="Arctolite Clock icon" width="128">
 
 # Arctolite Clock
 
@@ -116,6 +116,6 @@ It runs the unit tests, then builds `Arctolite.exe` (every app built in) for x64
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft or Apple.</sub></div>

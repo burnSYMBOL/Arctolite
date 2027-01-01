@@ -20,6 +20,11 @@ public sealed record AsrModel(string Key, string Name, string Detail, AsrKind Ki
     IReadOnlyList<string> Files, string License, bool LiveText)
 {
     public string Url => AsrCatalog.ReleaseBase + Folder + ".tar.bz2";
+    /// <summary>
+    /// 3.22.5: the kept files one by one, from addresses whose content can't change (empty: the package is used). The
+    /// last one is the last of <see cref="Files"/>: its being there means they all are.
+    /// </summary>
+    public IReadOnlyList<(string Name, string Url, long Size, string Sha256)> Pinned { get; init; } = Array.Empty<(string, string, long, string)>();
     /// <summary>"Parakeet 110M · 108 MB".</summary>
     public string Short => $"{Name} · {AsrCatalog.Megabytes(Size)}";
 }
@@ -49,14 +54,27 @@ public static class AsrCatalog
 
     static readonly string[] Transducer = { "encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt" };
 
+    /// <summary>
+    /// Its package was replaced by the publisher on 2026-12-25, and every new download failed its integrity check. These
+    /// are the publisher's own copies on Hugging Face, at a fixed revision (August 2025, as the package was before).
+    /// </summary>
+    const string Parakeet06BBase = "https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8/resolve/1ab9323565ddb038682214b292f588070a538ce2/";
+    static readonly (string Name, string Url, long Size, string Sha256)[] Parakeet06BFiles =
+    {
+        ("encoder.int8.onnx", Parakeet06BBase + "encoder.int8.onnx", 652_184_296, "a32b12d17bbbc309d0686fbbcc2987b5e9b8333a7da83fa6b089f0a2acd651ab"),
+        ("decoder.int8.onnx", Parakeet06BBase + "decoder.int8.onnx", 7_257_753, "b6bb64963457237b900e496ee9994b59294526439fbcc1fecf705b31a15c6b4e"),
+        ("joiner.int8.onnx", Parakeet06BBase + "joiner.int8.onnx", 1_739_080, "7946164367946e7f9f29a122407c3252b680dbae9a51343eb2488d057c3c43d2"),
+        ("tokens.txt", Parakeet06BBase + "tokens.txt", 9_384, "ec182b70dd42113aff6c5372c75cac58c952443eb22322f57bbd7f53977d497d"),
+    };
+
     public static readonly IReadOnlyList<AsrModel> All = new[]
     {
         new AsrModel(Parakeet110M, "Parakeet 110M", "NVIDIA Parakeet TDT-CTC 110M (English). Very accurate and very fast: words appear while you speak. Recommended.",
             AsrKind.NemoTransducer, "sherpa-onnx-nemo-parakeet_tdt_transducer_110m-en-36000-int8", 108_035_095,
             "f628312e9fdf8686374cb01a69425c41732529d540860311f16f37cbc32cfe9b", Transducer, "CC-BY-4.0 (NVIDIA)", LiveText: true),
         new AsrModel(Parakeet06B, "Parakeet 0.6B", "NVIDIA Parakeet TDT 0.6B v2 (English). Top accuracy on long, hard or accented speech; a bigger download and about 3× slower.",
-            AsrKind.NemoTransducer, "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8", 482_440_461,
-            "6fc4426b54aa549a0019b8a75b8dea59164e71790a37ac56a045ad57f915f714", Transducer, "CC-BY-4.0 (NVIDIA)", LiveText: false),
+            AsrKind.NemoTransducer, "sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8", Parakeet06BFiles.Sum(f => f.Size),
+            "", Transducer, "CC-BY-4.0 (NVIDIA)", LiveText: false) { Pinned = Parakeet06BFiles },
         new AsrModel(WhisperSmall, "Whisper small.en", "OpenAI Whisper small (English). Accurate but the slowest: the text appears when you stop speaking.",
             AsrKind.Whisper, "sherpa-onnx-whisper-small.en", 635_693_775,
             "0cdba2b8aaab69e04847f3427cc9709574112e67913a1a84b7fec3a8729faa9a",

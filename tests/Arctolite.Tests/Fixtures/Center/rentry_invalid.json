@@ -1,0 +1,1 @@
+{"status": "400", "content": "Invalid data", "errors": "This field is required.Ensure url value is greater than or equal to 2.URL cannot contain special characters"}

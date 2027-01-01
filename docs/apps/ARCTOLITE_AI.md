@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/ai-hero.svg" alt="Arctolite AI" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/ai-hero.svg" alt="Arctolite AI" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteAI.png" alt="Arctolite AI icon" width="128">
+<img src="../../assets/apps/png/ArctoliteAI.png" alt="Arctolite AI icon" width="128">
 
 # Arctolite AI
 
@@ -333,7 +333,7 @@ It runs the unit tests, then builds `Arctolite.exe` (every app built in) for x64
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, models, voices and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, models, voices and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 - **llama.cpp** © the ggml authors, MIT License, downloaded at run time from its GitHub releases (build b13002)
 - **Gemma 3 1B and 4B** are provided by Google under the [**Gemma Terms of Use**](https://ai.google.dev/gemma/terms) and its [**Prohibited Use Policy**](https://ai.google.dev/gemma/prohibited_use_policy), downloaded from Hugging Face after you've seen the terms; they aren't part of Arctolite

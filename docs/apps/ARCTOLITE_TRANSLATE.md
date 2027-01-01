@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteTranslate.png" alt="Arctolite Translate icon" width="128">
+<img src="../../assets/apps/png/ArctoliteTranslate.png" alt="Arctolite Translate icon" width="128">
 
 # Arctolite Translate
 
@@ -139,7 +139,7 @@ It runs the unit tests and builds `Arctolite.exe` for x64 and ARM64 into `dist/a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE). Downloaded on demand, keeping their own licences: **bergamot-translator** and its loader (**MPL-2.0**, Mozilla), Mozilla's **translation models** (**MPL-2.0**, mozilla/firefox-translations-models), **Vosk** (Apache-2.0) and its small speech models (**Apache-2.0**; Czech **MIT**). See [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE). Downloaded on demand, keeping their own licences: **bergamot-translator** and its loader (**MPL-2.0**, Mozilla), Mozilla's **translation models** (**MPL-2.0**, mozilla/firefox-translations-models), **Vosk** (Apache-2.0) and its small speech models (**Apache-2.0**; Czech **MIT**). See [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 Arctolite Translate isn't made by or affiliated with Mozilla; Firefox is a trademark of the Mozilla Foundation.
 

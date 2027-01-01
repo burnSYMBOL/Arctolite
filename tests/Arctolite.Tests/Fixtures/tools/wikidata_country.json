@@ -1,0 +1,300 @@
+{
+  "head" : {
+    "vars" : [ "countryLabel", "capitalLabel", "population", "area", "currencyLabel", "currencyCode", "languageLabel", "callingCode", "tldLabel", "continentLabel", "drivingSideLabel", "headOfStateLabel", "headOfGovLabel", "demonym", "country" ]
+  },
+  "results" : {
+    "bindings" : [ {
+      "country" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q408"
+      },
+      "population" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "27614411"
+      },
+      "area" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "7688287"
+      },
+      "currencyCode" : {
+        "type" : "literal",
+        "value" : "AUD"
+      },
+      "callingCode" : {
+        "type" : "literal",
+        "value" : "+61"
+      },
+      "demonym" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australians"
+      },
+      "countryLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australia"
+      },
+      "capitalLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Canberra"
+      },
+      "currencyLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australian dollar"
+      },
+      "languageLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "English"
+      },
+      "tldLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : ".au"
+      },
+      "continentLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Oceania"
+      },
+      "drivingSideLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "left"
+      },
+      "headOfStateLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Charles III"
+      },
+      "headOfGovLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Anthony Albanese"
+      }
+    }, {
+      "country" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q408"
+      },
+      "population" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "27614411"
+      },
+      "area" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "7688287"
+      },
+      "currencyCode" : {
+        "type" : "literal",
+        "value" : "AUD"
+      },
+      "callingCode" : {
+        "type" : "literal",
+        "value" : "+61"
+      },
+      "demonym" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Aussies"
+      },
+      "countryLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australia"
+      },
+      "capitalLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Canberra"
+      },
+      "currencyLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australian dollar"
+      },
+      "languageLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "English"
+      },
+      "tldLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : ".au"
+      },
+      "continentLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Oceania"
+      },
+      "drivingSideLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "left"
+      },
+      "headOfStateLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Charles III"
+      },
+      "headOfGovLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Anthony Albanese"
+      }
+    }, {
+      "country" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q408"
+      },
+      "population" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "27614411"
+      },
+      "area" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "7688287"
+      },
+      "currencyCode" : {
+        "type" : "literal",
+        "value" : "AUD"
+      },
+      "callingCode" : {
+        "type" : "literal",
+        "value" : "+61"
+      },
+      "demonym" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Aussie"
+      },
+      "countryLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australia"
+      },
+      "capitalLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Canberra"
+      },
+      "currencyLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australian dollar"
+      },
+      "languageLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "English"
+      },
+      "tldLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : ".au"
+      },
+      "continentLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Oceania"
+      },
+      "drivingSideLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "left"
+      },
+      "headOfStateLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Charles III"
+      },
+      "headOfGovLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Anthony Albanese"
+      }
+    }, {
+      "country" : {
+        "type" : "uri",
+        "value" : "http://www.wikidata.org/entity/Q408"
+      },
+      "population" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "27614411"
+      },
+      "area" : {
+        "datatype" : "http://www.w3.org/2001/XMLSchema#decimal",
+        "type" : "literal",
+        "value" : "7688287"
+      },
+      "currencyCode" : {
+        "type" : "literal",
+        "value" : "AUD"
+      },
+      "callingCode" : {
+        "type" : "literal",
+        "value" : "+61"
+      },
+      "demonym" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australian"
+      },
+      "countryLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australia"
+      },
+      "capitalLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Canberra"
+      },
+      "currencyLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Australian dollar"
+      },
+      "languageLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "English"
+      },
+      "tldLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : ".au"
+      },
+      "continentLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Oceania"
+      },
+      "drivingSideLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "left"
+      },
+      "headOfStateLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Charles III"
+      },
+      "headOfGovLabel" : {
+        "xml:lang" : "en",
+        "type" : "literal",
+        "value" : "Anthony Albanese"
+      }
+    } ]
+  }
+}

@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/notes-hero.svg" alt="Arctolite Notes" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/notes-hero.svg" alt="Arctolite Notes" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteNotes.png" alt="Arctolite Notes icon" width="128">
+<img src="../../assets/apps/png/ArctoliteNotes.png" alt="Arctolite Notes icon" width="128">
 
 # Arctolite Notes
 
@@ -158,7 +158,7 @@ It runs the unit tests and builds `Arctolite.exe` for x64 and ARM64 into `dist/a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 The editor is built on **AvalonEdit** © AvalonEdit contributors, MIT License.
 

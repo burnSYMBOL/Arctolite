@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/news-hero.svg" alt="Arctolite News" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/news-hero.svg" alt="Arctolite News" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteNews.png" alt="Arctolite News icon" width="128">
+<img src="../../assets/apps/png/ArctoliteNews.png" alt="Arctolite News icon" width="128">
 
 # Arctolite News
 
@@ -133,7 +133,7 @@ The code is `src/ArctoliteLaunch/UI/Apps/News/` and `src/Arctolite.Core/Apps/New
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 Stories belong to their publishers; Arctolite News only shows the feeds you choose.
 

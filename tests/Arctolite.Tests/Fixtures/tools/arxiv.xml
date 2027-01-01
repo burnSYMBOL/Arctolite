@@ -1,0 +1,89 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/2Tk6S+sfIRxFqnjIofnBniaqGFI</id>
+  <title>arXiv Query: search_query=all:diffusion AND all:models&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-12-05T14:33:00Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=all:diffusion+AND+all:models&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>64672</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2312.03397v1</id>
+    <title>Generalized Contrastive Divergence: Joint Training of Energy-Based Model and Diffusion Model through Inverse Reinforcement Learning</title>
+    <updated>2023-12-06T10:10:21Z</updated>
+    <link href="https://arxiv.org/abs/2312.03397v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2312.03397v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We present Generalized Contrastive Divergence (GCD), a novel objective function for training an energy-based model (EBM) and a sampler simultaneously. GCD generalizes Contrastive Divergence (Hinton, 2002), a celebrated algorithm for training EBM, by replacing Markov Chain Monte Carlo (MCMC) distribution with a trainable sampler, such as a diffusion model. In GCD, the joint training of EBM and a diffusion model is formulated as a minimax problem, which reaches an equilibrium when both models converge to the data distribution. The minimax learning with GCD bears interesting equivalence to inverse reinforcement learning, where the energy corresponds to a negative reward, the diffusion model is a policy, and the real data is expert demonstrations. We present preliminary yet promising results showing that joint training is beneficial for both EBM and a diffusion model. GCD enables EBM training without MCMC while improving the sample quality of a diffusion model.</summary>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2023-12-06T10:10:21Z</published>
+    <arxiv:comment>NeurIPS 2023 Workshop on Diffusion Models</arxiv:comment>
+    <arxiv:primary_category term="cs.LG"/>
+    <author>
+      <name>Sangwoong Yoon</name>
+    </author>
+    <author>
+      <name>Dohyun Kwon</name>
+    </author>
+    <author>
+      <name>Himchan Hwang</name>
+    </author>
+    <author>
+      <name>Yung-Kyun Noh</name>
+    </author>
+    <author>
+      <name>Frank C. Park</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2401.08741v1</id>
+    <title>Fixed Point Diffusion Models</title>
+    <updated>2024-01-16T18:55:54Z</updated>
+    <link href="https://arxiv.org/abs/2401.08741v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2401.08741v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>We introduce the Fixed Point Diffusion Model (FPDM), a novel approach to image generation that integrates the concept of fixed point solving into the framework of diffusion-based generative modeling. Our approach embeds an implicit fixed point solving layer into the denoising network of a diffusion model, transforming the diffusion process into a sequence of closely-related fixed point problems. Combined with a new stochastic training method, this approach significantly reduces model size, reduces memory usage, and accelerates training. Moreover, it enables the development of two new techniques to improve sampling efficiency: reallocating computation across timesteps and reusing fixed point solutions between timesteps. We conduct extensive experiments with state-of-the-art models on ImageNet, FFHQ, CelebA-HQ, and LSUN-Church, demonstrating substantial improvements in performance and efficiency. Compared to the state-of-the-art DiT model, FPDM contains 87% fewer parameters, consumes 60% less memory during training, and improves image generation quality in situations where sampling computation or time is limited. Our code and pretrained models are available at https://lukemelas.github.io/fixed-point-diffusion-models.</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.AI" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-01-16T18:55:54Z</published>
+    <arxiv:comment>Project page: https://lukemelas.github.io/fixed-point-diffusion-models</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Xingjian Bai</name>
+    </author>
+    <author>
+      <name>Luke Melas-Kyriazi</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2405.03150v2</id>
+    <title>Video Diffusion Models: A Survey</title>
+    <updated>2024-11-17T00:40:09Z</updated>
+    <link href="https://arxiv.org/abs/2405.03150v2" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2405.03150v2" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Diffusion generative models have recently become a powerful technique for creating and modifying high-quality, coherent video content. This survey provides a comprehensive overview of the critical components of diffusion models for video generation, including their applications, architectural design, and temporal dynamics modeling. The paper begins by discussing the core principles and mathematical formulations, then explores various architectural choices and methods for maintaining temporal consistency. A taxonomy of applications is presented, categorizing models based on input modalities such as text prompts, images, videos, and audio signals. Advancements in text-to-video generation are discussed to illustrate the state-of-the-art capabilities and limitations of current approaches. Additionally, the survey summarizes recent developments in training and evaluation practices, including the use of diverse video and image datasets and the adoption of various evaluation metrics to assess model performance. The survey concludes with an examination of ongoing challenges, such as generating longer videos and managing computational costs, and offers insights into potential future directions for the field. By consolidating the latest research and developments, this survey aims to serve as a valuable resource for researchers and practitioners working with video diffusion models. Website: https://github.com/ndrwmlnk/Awesome-Video-Diffusion-Models</summary>
+    <category term="cs.CV" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2024-05-06T04:01:42Z</published>
+    <arxiv:comment>https://github.com/ndrwmlnk/Awesome-Video-Diffusion-Models</arxiv:comment>
+    <arxiv:primary_category term="cs.CV"/>
+    <author>
+      <name>Andrew Melnik</name>
+    </author>
+    <author>
+      <name>Michal Ljubljanac</name>
+    </author>
+    <author>
+      <name>Cong Lu</name>
+    </author>
+    <author>
+      <name>Qi Yan</name>
+    </author>
+    <author>
+      <name>Weiming Ren</name>
+    </author>
+    <author>
+      <name>Helge Ritter</name>
+    </author>
+  </entry>
+</feed>

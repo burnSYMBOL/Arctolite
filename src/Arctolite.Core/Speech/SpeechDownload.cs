@@ -47,7 +47,7 @@ public static class SpeechDownload
         var host = u.Host.ToLowerInvariant();
         if (host == "github.com" && u.AbsolutePath.Contains("/releases/download/", StringComparison.Ordinal))
             return new[] { host, "release-assets.githubusercontent.com", "objects.githubusercontent.com" };
-        if (host == "huggingface.co") return new[] { host, "cas-bridge.xethub.hf.co", "cdn-lfs.hf.co" };
+        if (host == "huggingface.co") return new[] { host, "us.aws.cdn.hf.co", "cas-bridge.xethub.hf.co", "cdn-lfs.hf.co" };
         return new[] { host };
     }
 

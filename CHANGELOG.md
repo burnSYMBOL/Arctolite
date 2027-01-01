@@ -2,6 +2,21 @@
 
 All notable changes to Arctolite (called LaunchGlass up to 1.21.0, and Arctolite Launch from 2.0 to 2.5). Versions follow [Semantic Versioning](https://semver.org). Since 3.0 Arctolite is one exe with every app built in, so there's one version for everything; up to 2.5 the version of an entry was Arctolite Launch's and Arctolite Home's, and each app's own version is given with its changes.
 
+## [3.22.5] - 2027-01-01
+
+### Fixed
+- **Parakeet 0.6B, the larger "Accurate" speech recognition model, couldn't be downloaded any more.** As with the HD voices, its publisher had replaced the archive. Its files now come one by one from addresses whose content can't change (661 MB instead of 482, with nothing to unpack). A model downloaded earlier keeps working and isn't fetched again.
+
+## [3.22.4] - 2027-01-01
+
+### Fixed
+- **The Natural HD voices (Kokoro) couldn't be downloaded any more.** Their publisher replaced the archive on December 26, so every new download failed its integrity check. They now come file by file from an address whose content can't change, and only the files that are used are fetched (366 MB instead of 350 MB, with nothing to unpack). A stopped download goes on where it was. Voices downloaded earlier keep working and aren't fetched again.
+
+## [3.22.3] - 2026-12-27
+
+### Added
+- Settings › About has a Credits section: "created by burnSYMBOL.com".
+
 ## [3.22.2] - 2026-12-09
 Quieter in the background, and a smoother Settings.
 

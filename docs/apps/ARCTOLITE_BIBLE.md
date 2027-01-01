@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteBible.png" alt="Arctolite Bible icon" width="128">
+<img src="../../assets/apps/png/ArctoliteBible.png" alt="Arctolite Bible icon" width="128">
 
 # Arctolite Bible
 
@@ -147,6 +147,6 @@ It runs the unit tests, then builds `Arctolite.exe` (every app built in) for x64
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. The Bible texts are in the public domain, except the Literal Standard Version (CC BY-SA 4.0) and the ESV (© Crossway, read online with your own key, never stored) (the KJV is under Crown letters patent in the United Kingdom only; "World English Bible" is a trademark of eBible.org); see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. The Bible texts are in the public domain, except the Literal Standard Version (CC BY-SA 4.0) and the ESV (© Crossway, read online with your own key, never stored) (the KJV is under Crown letters patent in the United Kingdom only; "World English Bible" is a trademark of eBible.org); see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft, Apple, YouVersion or Life.Church.</sub></div>

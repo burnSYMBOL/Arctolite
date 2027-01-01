@@ -1,0 +1,54 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Saved search-result pages and articles for Arctolite AI's parsers. -->
+    <None Include="Fixtures\**\*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <ProjectReference Include="..\..\src\Arctolite.Core\Arctolite.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Arctolite Photos' and Browser's pure logic (no WPF): motion photos, translation, tab rules. -->
+    <Compile Include="..\..\src\ArctoliteLaunch\Services\MotionPhoto.cs" Link="Linked\MotionPhoto.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\Services\Browser\Translator.cs" Link="Linked\Translator.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\Services\Browser\TabRules.cs" Link="Linked\TabRules.cs" />
+    <!-- Arctolite Music, Reader and Camera: their file-format code has no UI, so it's tested here directly. -->
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\Music\MusicFormats.cs" Link="Apps\MusicFormats.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\Reader\BookFormats.cs" Link="Apps\BookFormats.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\Camera\CodeContent.cs" Link="Apps\CodeContent.cs" />
+    <!-- Arctolite AI's suite logic (intent, requests, arguments, briefing, topic watch; no WPF). -->
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\SuiteData.cs" Link="Apps\Suite\SuiteData.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\SuiteTime.cs" Link="Apps\Suite\SuiteTime.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\SuiteIntent.cs" Link="Apps\Suite\SuiteIntent.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\SuiteRequests.cs" Link="Apps\Suite\SuiteRequests.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\AppActions.cs" Link="Apps\Suite\AppActions.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\SendToLogic.cs" Link="Apps\SendToLogic.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\SuiteTools.cs" Link="Apps\Suite\SuiteTools.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\AIArgument.cs" Link="Apps\Suite\AIArgument.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\Briefing.cs" Link="Apps\Suite\Briefing.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\Suite\TopicWatch.cs" Link="Apps\Suite\TopicWatch.cs" />
+    <!-- Arctolite AI's settings sheets: presets, tool switches, history filters, memory and speed advice (no WPF). -->
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\AISheetLogic.cs" Link="Apps\AI\AISheetLogic.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\AI\ChatLogic.cs" Link="Apps\AI\ChatLogic.cs" />
+    <!-- Touch input rules (press-and-hold, wheel/touchpad scrolling, composer chip layout; no WPF). -->
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\TouchLogic.cs" Link="Linked\TouchLogic.cs" />
+    <!-- Arctolite's paged intro: topics, paging, swipe and touchpad page turns, when it shows (no WPF). -->
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\IntroLogic.cs" Link="Linked\IntroLogic.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\TutorialLogic.cs" Link="Linked\TutorialLogic.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\TutorialDemoLogic.cs" Link="Linked\TutorialDemoLogic.cs" />
+    <!-- The shared looks (Light, Dark, OLED black, match Windows): following Windows, moving the removed looks, the older apps' look names, the shared accent file. -->
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\Looks.cs" Link="Apps\Looks.cs" />
+    <Compile Include="..\..\src\ArctoliteLaunch\UI\Apps\LookForAll.cs" Link="Apps\LookForAll.cs" />
+    <!-- Arctolite's "Choose your apps": picker rules (no WPF). -->
+    <Compile Include="..\..\src\ArctoliteLaunch\Services\AppManager\AppPickerRules.cs" Link="Linked\AppPickerRules.cs" />
+  </ItemGroup>
+</Project>

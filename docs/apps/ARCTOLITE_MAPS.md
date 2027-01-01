@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteMaps.png" alt="Arctolite Maps icon" width="128">
+<img src="../../assets/apps/png/ArctoliteMaps.png" alt="Arctolite Maps icon" width="128">
 
 # Arctolite Maps
 
@@ -137,7 +137,7 @@ The code is `src/ArctoliteLaunch/UI/Apps/Maps/` and `src/Arctolite.Core/Apps/Map
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 Map data, imagery and Street View © **Google** and its data providers, shown on Google's own website under Google's terms.
 

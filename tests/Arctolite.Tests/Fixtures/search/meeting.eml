@@ -1,0 +1,29 @@
+From: =?UTF-8?B?w4lsb2RpZSBEdXBvbnQ=?= <elodie@example.com>
+To: sam@example.com
+Subject: =?utf-8?Q?Caf=C3=A9_meeting?= on
+ Thursday
+Date: Tue, 3 Dec 2026 10:00:00 +0100
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mix"
+
+--mix
+Content-Type: multipart/alternative; boundary="alt"
+
+--alt
+Content-Type: text/plain; charset=utf-8
+Content-Transfer-Encoding: quoted-printable
+
+Let=E2=80=99s meet at the caf=C3=A9 at 3 pm on Thursday. Bring the budget=
+ spreadsheet.
+--alt
+Content-Type: text/html; charset=utf-8
+
+<p>HTML version should not be used</p>
+--alt--
+--mix
+Content-Type: application/pdf; name="budget.pdf"
+Content-Disposition: attachment; filename="budget.pdf"
+Content-Transfer-Encoding: base64
+
+JVBERi0xLjQK
+--mix--

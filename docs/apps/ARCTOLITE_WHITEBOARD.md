@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/whiteboard-hero.svg" alt="Arctolite Whiteboard" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/whiteboard-hero.svg" alt="Arctolite Whiteboard" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteWhiteboard.png" alt="Arctolite Whiteboard icon" width="128">
+<img src="../../assets/apps/png/ArctoliteWhiteboard.png" alt="Arctolite Whiteboard icon" width="128">
 
 # Arctolite Whiteboard
 
@@ -141,6 +141,6 @@ It runs the unit tests and builds `Arctolite.exe` for x64 and ARM64 into `dist/a
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft or Apple.</sub></div>

@@ -1,8 +1,8 @@
-<p align="center"><img src="docs/github/svg/mail-hero.svg" alt="Arctolite Mail" width="100%"></p>
+<p align="center"><img src="../../docs/github/svg/mail-hero.svg" alt="Arctolite Mail" width="100%"></p>
 
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteMail.png" alt="Arctolite Mail icon" width="128">
+<img src="../../assets/apps/png/ArctoliteMail.png" alt="Arctolite Mail icon" width="128">
 
 # Arctolite Mail
 
@@ -141,7 +141,7 @@ The code is `src/ArctoliteLaunch/UI/Apps/Mail/` and `src/Arctolite.Core/Apps/Mai
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 It uses **MailKit** and **MimeKit** © .NET Foundation and contributors (MIT), **BouncyCastle** (MIT), **System.Security.Cryptography.ProtectedData** (MIT) and **Microsoft Edge WebView2**.
 

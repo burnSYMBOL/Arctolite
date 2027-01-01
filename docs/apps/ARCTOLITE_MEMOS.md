@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/apps/png/ArctoliteMemos.png" alt="Arctolite Voice Memos icon" width="128">
+<img src="../../assets/apps/png/ArctoliteMemos.png" alt="Arctolite Voice Memos icon" width="128">
 
 # Arctolite Voice Memos
 
@@ -119,6 +119,6 @@ The app is `src/ArctoliteLaunch/UI/Apps/Memos/`; the waveform, WAV, silence, enh
 
 ## 📜 License
 
-Arctolite's own code is released under the [**MIT License**](LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](THIRD-PARTY-NOTICES.md).
+Arctolite's own code is released under the [**MIT License**](../../LICENSE): free to use, change and share. Third-party libraries, fonts and web services keep their own licenses and terms; see [**THIRD-PARTY-NOTICES.md**](../../THIRD-PARTY-NOTICES.md).
 
 <div align="center"><sub>Made with 🧊 for touchscreens · Arctolite isn't affiliated with Microsoft or Apple.</sub></div>
