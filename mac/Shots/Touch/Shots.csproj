@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Kit/Touch.cs: what fingers do, with pretend fingers. -->
+  <Import Project="../Checks.props" />
+  <ItemGroup><ProjectReference Include="../../Kit/Arctolite.Mac.Kit.csproj" /></ItemGroup>
+</Project>

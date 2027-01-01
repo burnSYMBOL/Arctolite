@@ -46,8 +46,11 @@ public static class AIDownloads
         Rt("llama-b13002-bin-ubuntu-vulkan-arm64.tar.gz", 29_319_932, "04af621411ceb32ac87e8c754ed18c60812ff7e1f35f707a8e1431d2ab7ec522"),
     }.ToDictionary(a => a.Name);
 
+    /// <summary>Stands for the llama.cpp that comes with the app (<see cref="AIHost.BundledRuntime"/>): nothing to download.</summary>
+    static readonly AIAsset Bundled = new("llama.cpp (built in)", "", 0, "", "runtime");
+
     /// <summary>The llama.cpp build for this OS and processor (the Vulkan one when <paramref name="gpu"/>); null when there's none.</summary>
-    public static AIAsset? RuntimeFor(bool gpu) => RuntimeFor(RuntimeInformation.OSArchitecture, OperatingSystem.IsWindows(), OperatingSystem.IsMacOS(), OperatingSystem.IsLinux(), gpu);
+    public static AIAsset? RuntimeFor(bool gpu) => AIHost.BundledRuntime is not null ? Bundled : RuntimeFor(RuntimeInformation.OSArchitecture, OperatingSystem.IsWindows(), OperatingSystem.IsMacOS(), OperatingSystem.IsLinux(), gpu);
 
     public static AIAsset? RuntimeFor(Architecture arch, bool windows, bool mac, bool linux, bool gpu)
     {
@@ -61,13 +64,13 @@ public static class AIDownloads
     }
 
     /// <summary>The folder an archive is unpacked into (named after it, so a new build never mixes with an old one).</summary>
-    public static string RuntimeDir(string dataDir, AIAsset runtime) => Path.Combine(dataDir, "runtime", runtime.Name.Replace(".tar.gz", "").Replace(".zip", ""));
+    public static string RuntimeDir(string dataDir, AIAsset runtime) => ReferenceEquals(runtime, Bundled) && AIHost.BundledRuntime is { } own ? own : Path.Combine(dataDir, "runtime", runtime.Name.Replace(".tar.gz", "").Replace(".zip", ""));
 
     public static string ServerExe(string runtimeDir) => Path.Combine(runtimeDir, OperatingSystem.IsWindows() ? "llama-server.exe" : "llama-server");
 
     public static string ModelPath(string dataDir) => Path.Combine(dataDir, Model.Folder, Model.Name);
 
-    public static bool RuntimeInstalled(string dataDir, AIAsset runtime) =>
+    public static bool RuntimeInstalled(string dataDir, AIAsset runtime) => ReferenceEquals(runtime, Bundled) ? File.Exists(ServerExe(RuntimeDir(dataDir, runtime))) :
         File.Exists(Path.Combine(RuntimeDir(dataDir, runtime), ".complete")) && File.Exists(ServerExe(RuntimeDir(dataDir, runtime)));
 
     /// <summary>

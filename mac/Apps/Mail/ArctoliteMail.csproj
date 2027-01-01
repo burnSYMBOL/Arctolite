@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteMail</AssemblyName><Product>Arctolite Mail</Product></PropertyGroup>
+  <ItemGroup>
+    <!-- IMAP and SMTP, as on Windows. -->
+    <PackageReference Include="MailKit" Version="4.18.2" />
+    <!-- The box messages are written in: Notes' editor control, its cursor and macOS' spell checker. -->
+    <PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" />
+    <Compile Include="../Notes/EditorLook.cs;../Notes/EditorCaret.cs;../Notes/MultiCaret.cs;../Notes/MacSpelling.cs" LinkBase="Editor" />
+  </ItemGroup>
+</Project>

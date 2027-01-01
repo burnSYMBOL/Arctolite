@@ -70,14 +70,17 @@ public sealed class BibleText : IDisposable
             var pr = cmd.Parameters.Add("$r", SqliteType.Text);
             var pp = cmd.Parameters.Add("$p", SqliteType.Integer);
             int n = 0;
+            var noted = new List<ImportedVerse>();
             foreach (var v in verses)
             {
+                if (v.Notes is { Count: > 0 }) noted.Add(v);
                 pid.Value = Id(v.Book, v.Chapter, v.Verse);
                 pb.Value = v.Book; pc.Value = v.Chapter; pv.Value = v.Verse;
                 pt.Value = v.Text; pr.Value = v.Red; pp.Value = v.Paragraph ? 1 : 0;
                 cmd.ExecuteNonQuery();
                 n++;
             }
+            WriteNotes(db, tx, noted);
             using var m = db.CreateCommand();
             m.Transaction = tx;
             m.CommandText = "INSERT OR REPLACE INTO meta(key, value) VALUES ($k, $v)";
@@ -91,6 +94,52 @@ public sealed class BibleText : IDisposable
             tx.Commit();
         }
         Exec(db, "INSERT INTO verses_fts(verses_fts) VALUES('rebuild'); INSERT INTO verses_fts(verses_fts) VALUES('optimize');");
+    }
+
+    /// <summary>The footnotes, in a table of their own that's only there when a text brings some.</summary>
+    static void WriteNotes(SqliteConnection db, SqliteTransaction tx, List<ImportedVerse> noted)
+    {
+        if (noted.Count == 0) return;
+        using var c = db.CreateCommand();
+        c.Transaction = tx;
+        c.CommandText = "CREATE TABLE notes(id INTEGER NOT NULL, at INTEGER NOT NULL, text TEXT NOT NULL); CREATE INDEX notes_id ON notes(id);";
+        c.ExecuteNonQuery();
+        c.CommandText = "INSERT INTO notes(id, at, text) VALUES ($id, $at, $t)";
+        var id = c.Parameters.Add("$id", SqliteType.Integer);
+        var at = c.Parameters.Add("$at", SqliteType.Integer);
+        var text = c.Parameters.Add("$t", SqliteType.Text);
+        foreach (var v in noted)
+            foreach (var n in v.Notes!)
+            {
+                id.Value = Id(v.Book, v.Chapter, v.Verse); at.Value = n.At; text.Value = n.Text;
+                c.ExecuteNonQuery();
+            }
+    }
+
+    /// <summary>A chapter's footnotes by verse number (none for texts without them, or saved before they were kept).</summary>
+    public ILookup<int, VerseFootnote> Footnotes(int book, int chapter)
+    {
+        var list = new List<(int Verse, VerseFootnote Note)>();
+        lock (_gate)
+        {
+            try
+            {
+                using var c = _db.CreateCommand();
+                c.CommandText = "SELECT id, at, text FROM notes WHERE id BETWEEN $a AND $b ORDER BY id, at, rowid";
+                c.Parameters.AddWithValue("$a", Id(book, chapter, 0));
+                c.Parameters.AddWithValue("$b", Id(book, chapter, 999));
+                using var r = c.ExecuteReader();
+                while (r.Read()) list.Add((r.GetInt32(0) % 1000, new VerseFootnote(r.GetInt32(1), r.GetString(2))));
+            }
+            catch (SqliteException) { }
+        }
+        return list.ToLookup(x => x.Verse, x => x.Note);
+    }
+
+    /// <summary>This text has footnotes.</summary>
+    public bool HasFootnotes
+    {
+        get { lock (_gate) { using var c = _db.CreateCommand(); c.CommandText = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'notes'"; return c.ExecuteScalar() is not null; } }
     }
 
     static void Exec(SqliteConnection db, string sql)

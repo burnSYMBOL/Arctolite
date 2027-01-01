@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteAlmanac</AssemblyName><Product>Arctolite Almanac</Product></PropertyGroup>
+  <ItemGroup><EmbeddedResource Include="../../../assets/moon/*.jpg" LogicalName="Moon.%(Filename)%(Extension)" /><EmbeddedResource Include="Data/sky.txt.gz" LogicalName="Sky.sky.txt.gz" /></ItemGroup>
+</Project>

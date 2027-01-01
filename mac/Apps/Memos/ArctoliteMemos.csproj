@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteMemos</AssemblyName><Product>Arctolite Voice Memos</Product></PropertyGroup>
+  <ItemGroup>
+    <!-- Shared: noticing that nobody can see the window (Music), Apple's player and rows to swipe (Podcasts). -->
+    <Compile Include="../Music/WindowSight.cs" Link="Shared/WindowSight.cs" />
+    <Compile Include="../Music/Native.cs" Link="Shared/MusicNative.cs" />
+    <Compile Include="../Podcasts/Native.cs" Link="Shared/PodNative.cs" />
+    <Compile Include="../Podcasts/SwipeRow.cs" Link="Shared/SwipeRow.cs" />
+    <Content Include="obj/native/libarctolitememos.dylib" Link="libarctolitememos.dylib" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="obj/native/libarctolitepodcasts.dylib" Link="libarctolitepodcasts.dylib" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The app's own libraries: beside the program, where .NET looks by itself. -->
+  <Target Name="NativePart" BeforeTargets="AssignTargetPaths;CoreCompile"><Exec Command="Native/build.sh obj/native &amp;&amp; ../Podcasts/Native/build.sh obj/native" WorkingDirectory="$(MSBuildProjectDirectory)" /></Target>
+</Project>

@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Checks.props" />
+  <ItemGroup><ProjectReference Include="../../Apps/Translate/ArctoliteTranslate.csproj" /></ItemGroup>
+  <Target Name="WebLibrary" AfterTargets="Build"><Exec Command="&quot;$(MSBuildThisFileDirectory)../../Kit/Native/build.sh&quot; &quot;$(OutDir)web&quot;" /></Target>
+</Project>

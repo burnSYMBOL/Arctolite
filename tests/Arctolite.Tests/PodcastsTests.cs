@@ -316,6 +316,9 @@ public class PodcastsTests
         Assert.Equal("Daily News", old[0].Genre);
         Assert.Equal("https://rss.applemarketingtools.com/api/v2/gb/podcasts/top/25/podcasts.json", PodcastDirectory.TopUrl("gb"));
         Assert.Equal("US", PodcastDirectory.Country("United States"));
+        Assert.Equal("https://itunes.apple.com/us/rss/toppodcasts/limit=25/json", PodcastDirectory.LegacyTopUrl());
+        Assert.Equal("https://itunes.apple.com/de/rss/toppodcasts/limit=100/genre=1303/json", PodcastDirectory.LegacyTopUrl("de", 100, 1303));
+        Assert.Equal(PodcastDirectory.Categories.Count, PodcastDirectory.Categories.Select(c => c.Id).Distinct().Count());
     }
 
     // ───────── chapters ─────────

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteNews</AssemblyName><Product>Arctolite News</Product></PropertyGroup>
+</Project>

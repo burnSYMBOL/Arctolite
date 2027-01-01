@@ -495,4 +495,14 @@ public class AIOfflineEngineTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => e.DownloadOfflinePackAsync("places", null, CancellationToken.None));
         Assert.False(e.DeleteOfflinePack("wiki-top"));
     }
+
+    [Fact]
+    public void BuiltInPlacesAreListedOnceWithCoordinatesAndZones()
+    {
+        var all = Gazetteer.BuiltInPlaces();
+        Assert.True(all.Count > 200);
+        Assert.Equal(all.Count, all.Distinct().Count());
+        Assert.All(all, p => { Assert.InRange(p.Latitude, -90, 90); Assert.InRange(p.Longitude, -180, 180); Assert.NotNull(p.TimeZone); });
+        Assert.Contains(all, p => p.Name == "Tokyo"); Assert.Contains(all, p => p.Name == "Ohio");
+    }
 }

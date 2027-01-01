@@ -281,6 +281,10 @@ public static class Gazetteer
         return null;
     }
 
+    /// <summary>Everything in the built-in list (no places pack): the cities, then the states and provinces.</summary>
+    public static IReadOnlyList<GeoPlace> BuiltInPlaces() =>
+        BuiltIn.Value.Cities.Values.Concat(BuiltIn.Value.Regions.Values).Distinct().Select(p => ToGeo(p, "offline")).ToList();
+
     /// <summary>Whether the built-in list has a city of this name.</summary>
     public static bool IsCity(string name) => BuiltIn.Value.Cities.ContainsKey(name);
 

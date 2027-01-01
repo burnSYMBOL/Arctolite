@@ -52,6 +52,8 @@ public sealed class MailHeader
     public string FromAddress { get; set; } = "";
     /// <summary>"Anna, Ben" (names of the people it went to).</summary>
     public string To { get; set; } = "";
+    /// <summary>The addresses it went to ("anna@example.com, ben@example.com"); null: from before 1.2, not known.</summary>
+    public string? ToAddresses { get; set; }
     public string Subject { get; set; } = "";
     public string Preview { get; set; } = "";
     public DateTimeOffset Date { get; set; }

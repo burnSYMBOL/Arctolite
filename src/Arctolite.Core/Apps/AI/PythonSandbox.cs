@@ -58,6 +58,29 @@ public static class PythonSandbox
 
     public static bool IsInstalled(string dataDir) => File.Exists(PythonExe(dataDir));
 
+    // ───────── macOS ─────────
+
+    /// <summary>
+    /// A Python 3 that's already on this Mac (python.org, Homebrew or Apple's command line tools), or null. Never
+    /// /usr/bin/python3: without Apple's tools that one only opens a window asking to install them.
+    /// </summary>
+    public static string? MacPython() => new[]
+    {
+        "/Library/Frameworks/Python.framework/Versions/Current/bin/python3", "/opt/homebrew/bin/python3", "/usr/local/bin/python3",
+        "/Library/Developer/CommandLineTools/usr/bin/python3", "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+    }.FirstOrDefault(File.Exists);
+
+    /// <summary>
+    /// What macOS itself enforces for a run (sandbox-exec): no network at all, nothing written outside the temporary
+    /// folder, and nothing read from people's folders or other disks.
+    /// </summary>
+    static string MacFence(string work) =>
+        "(version 1)(allow default)(deny network*)(deny file-write*)(deny file-read* (subpath \"/Users\") (subpath \"/Volumes\"))"
+        + $"(allow file-write* (subpath \"{work}\") (literal \"/dev/null\") (literal \"/dev/stdout\") (literal \"/dev/stderr\") (literal \"/dev/dtracehelper\"))(allow file-read* (subpath \"{work}\"))(deny appleevent-send)";
+
+    [DllImport("libc", EntryPoint = "realpath")] static extern IntPtr RealPath(string path, IntPtr buffer);
+    static string Real(string path) { var p = RealPath(path, IntPtr.Zero); return p == IntPtr.Zero ? path : Marshal.PtrToStringUTF8(p) ?? path; }
+
     /// <summary>"python", "py", "python3", "ipython" (any case, with or without "{.python}") are Python fences.</summary>
     public static bool IsPython(string? fenceInfo)
     {
@@ -148,9 +171,9 @@ public static class PythonSandbox
     /// <summary>
     /// Runs <paramref name="code"/> with <paramref name="python"/> (python.exe of the package, or any interpreter for
     /// tests) in a new temporary folder. Pictures the code saved (PNG, JPEG, SVG, GIF) are copied to
-    /// <paramref name="keepImagesIn"/> and listed. Never throws for the code's own errors.
+    /// <paramref name="keepImagesIn"/> and listed. <paramref name="fenced"/> (macOS only): inside macOS' own sandbox. Never throws for the code's own errors.
     /// </summary>
-    public static async Task<PythonRunResult> RunAsync(string python, string code, string keepImagesIn, TimeSpan? timeout = null, bool allowNetwork = false, CancellationToken ct = default)
+    public static async Task<PythonRunResult> RunAsync(string python, string code, string keepImagesIn, TimeSpan? timeout = null, bool allowNetwork = false, CancellationToken ct = default, bool fenced = false)
     {
         if (code.Length > MaxCode) throw new ArgumentException($"The code is too long to run (the limit is {MaxCode:N0} characters).");
         var work = Path.Combine(Path.GetTempPath(), "arctolite-python-" + Guid.NewGuid().ToString("N")[..12]);
@@ -166,6 +189,11 @@ public static class PythonSandbox
                 RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = true,
                 StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
             };
+            if (fenced && OperatingSystem.IsMacOS())
+            {
+                psi.FileName = "/usr/bin/sandbox-exec";
+                foreach (var a in new[] { "-p", MacFence(Real(work)), python }) psi.ArgumentList.Add(a);
+            }
             foreach (var a in new[] { "-I", "-X", "utf8", "-B", "_arctolite_run.py" }) psi.ArgumentList.Add(a);
             psi.Environment.Clear();
             foreach (var (k, v) in Environment(work)) psi.Environment[k] = v;

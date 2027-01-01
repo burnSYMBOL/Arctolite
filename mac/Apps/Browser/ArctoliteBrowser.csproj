@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <ItemGroup><Compile Include="../Translate/BergamotEngine.cs" LinkBase="Shared" /></ItemGroup> <!-- (pages are translated by Arctolite Translate's engine, on this Mac) -->
+  <PropertyGroup><AssemblyName>ArctoliteBrowser</AssemblyName><Product>Arctolite Browser</Product></PropertyGroup>
+</Project>

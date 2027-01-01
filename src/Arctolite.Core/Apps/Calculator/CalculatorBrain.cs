@@ -292,6 +292,17 @@ public sealed class CalculatorBrain
         _currentText = text;
     }
 
+    /// <summary>A whole sum worked out elsewhere (written by hand, said, pasted), as if = had just been pressed after it.</summary>
+    public void Finish(string expression, CalcValue v)
+    {
+        ResetAll();
+        _current = v;
+        _justEvaluated = true;
+        _lastExpression = expression;
+        ShowsAllClear = false;
+        Computed?.Invoke(expression, v);
+    }
+
     // ───────── clearing ─────────
 
     /// <summary>C clears the number being typed (the calculation goes on); AC clears everything.</summary>

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteNotes</AssemblyName><Product>Arctolite Notes</Product></PropertyGroup>
+  <!-- AvalonEdit's Avalonia port (MIT): the same editor as on Windows. -->
+  <ItemGroup><PackageReference Include="Avalonia.AvaloniaEdit" Version="12.0.0" /></ItemGroup>
+</Project>

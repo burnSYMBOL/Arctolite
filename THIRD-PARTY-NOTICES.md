@@ -13,6 +13,10 @@ licensed under the **GNU Lesser General Public License v2.1 or later** (https://
 The engine is unpacked as separate DLLs to `%LOCALAPPDATA%\ArctoliteLaunch\libvlc` (or `%LOCALAPPDATA%\ArctolitePlayer\libvlc`) and can be replaced.
 Source code: https://code.videolan.org/videolan/vlc — binaries from the VideoLAN.LibVLC.Windows package.
 
+**Arctolite Player for Mac** has the libraries and most modules of the official VLC 3.0.24 for Apple Silicon in `Contents/Resources/vlc`, with
+their licences (some modules contain GPL libraries, such as x264, so used together the whole is under the GPL 2 or later), and Arctolite's own
+module `libarctolite_display_plugin.dylib` (LGPL 2.1 or later; source: `mac/Apps/Player/Display`, built against VLC's module headers in `Display/vlc`).
+
 ### LibVLCSharp 3.10.2
 © VideoLAN, LGPL-2.1-or-later (https://code.videolan.org/videolan/LibVLCSharp).
 
@@ -42,6 +46,9 @@ Arctolite Camera's scanner and, since 2.2.0, by `Arctolite.Core` too, where Arct
 
 ### MailKit 4.18.2 and MimeKit 4.18.2 (Arctolite Mail)
 © .NET Foundation and Contributors (Jeffrey Stedfast), **MIT License** (https://github.com/jstedfast/MailKit, https://github.com/jstedfast/MimeKit).
+
+### AvaloniaEdit 12.0.0 (Arctolite Notes and Mail for Mac)
+© the AvalonEdit and AvaloniaEdit contributors, **MIT License** (https://github.com/AvaloniaUI/AvaloniaEdit).
 
 ### BouncyCastle (BouncyCastle.Cryptography 2.7.0, used by MimeKit)
 © The Legion of the Bouncy Castle Inc., **MIT License** (https://www.bouncycastle.org/licence.html).
@@ -92,8 +99,8 @@ and the WebView2 Runtime that's part of Windows.
 The Inter font, © The Inter Project Authors (Rasmus Andersson), SIL Open Font License 1.1 — see `src/ArctoliteLaunch/Fonts/Inter-LICENSE.txt`.
 
 ### Leaflet 1.9.4 (Arctolite Weather's radar map)
-© Volodymyr Agafonkin and CloudMade, **BSD 2-Clause License** (https://leafletjs.com). Not bundled: loaded at run time from unpkg.com
-when you open the radar map.
+© Volodymyr Agafonkin and CloudMade, **BSD 2-Clause License** (https://leafletjs.com). Not bundled on Windows: loaded at run time from unpkg.com
+when you open the radar map. Arctolite Weather for Mac (1.2 and later) has it inside, unchanged, with its licence (`mac/Apps/Weather/leaflet/LICENSE.txt`).
 
 ### MapLibre GL JS 5.24.1 (Arctolite Maps' OpenStreetMap and offline map)
 © MapLibre contributors, © Mapbox, **BSD 3-Clause License** — see `assets/maplibre/LICENSE.txt` (bundled in Arctolite.exe).
@@ -229,6 +236,9 @@ DRM aren't read. Reading aloud can use the natural Piper voices listed under Arc
   Zambra's 1915 barometer forecasting method (public domain).
 - **Arctolite Edges**' gesture recogniser is Arctolite's own implementation of the **$P point-cloud recogniser** described by Radu-Daniel Vatavu,
   Lisa Anthony and Jacob O. Wobbrock (*Gestures as Point Clouds: A $P Recognizer for User Interface Prototypes*, ICMI 2012).
+- **Arctolite Whiteboard for Mac** reads and writes ink in Microsoft's Ink Serialized Format and draws and erases it as Windows does
+  (`mac/Apps/Whiteboard/Isf.cs` and `Ink.cs`), ported from **WPF** (https://github.com/dotnet/wpf), © .NET Foundation and Contributors,
+  under the **MIT License**, whose text is the same as in `LICENSE` with that copyright line.
 
 ## Web services
 
@@ -243,6 +253,10 @@ Arctolite has no server of its own and sends no telemetry. These services are co
 | **OpenFreeMap** (tiles.openfreemap.org) | Arctolite Maps | OpenStreetMap vector tiles, map styles (Liberty, Dark), fonts (Noto Sans, OFL) and icons for the OpenStreetMap map, and **offline area downloads** | No key, no account, no cookies. Offline downloads follow its terms (https://openfreemap.org/tos/): each download is started by the user, at most 3,000 tiles and 50 MB, at most 4 parallel requests, with the User-Agent `ArctoliteMaps/3.5 (…)`. Map data © OpenMapTiles, © OpenStreetMap contributors (ODbL), credited on the map |
 | **Overpass API** (overpass-api.de) | Arctolite Maps | Nearby search (food, coffee, groceries, fuel, pharmacy, ATM…) with opening hours | Public instance, no key. Its usage policy asks for well under ~10,000 requests a day per user: Maps sends one request at a time, at most one every 5 seconds, only when you search, with the User-Agent `ArctoliteMaps/3.5 (…)`, and keeps answers for an hour. Data © OpenStreetMap contributors (ODbL), credited in the app |
 | **Nominatim** (nominatim.openstreetmap.org) | Arctolite Weather, the Weather widget | Fallback city search | OSM Nominatim usage policy |
+| **Nominatim** (nominatim.openstreetmap.org) | Arctolite Maps for Mac | Searching addresses and "Look up the address" on the OpenStreetMap map, **only when you switch it on**, once per press of Return, at most one request a second, answers kept for a day; another server can be set | OSM Nominatim usage policy; © OpenStreetMap contributors (ODbL), credited in the app |
+| **routing.openstreetmap.de** (OSRM, run by FOSSGIS e.V.) | Arctolite Maps for Mac | Routes drawn on the OpenStreetMap map, **only when you switch it on**; at most one request a second; another server can be set | FOSSGIS' terms of use; © OpenStreetMap contributors (ODbL), credited in the app with a link to report mistakes in the map |
+| **MeteoAlarm** (feeds.meteoalarm.org) | Arctolite Weather for Mac | Official weather warnings for 38 European countries; one feed per country, no place sent | **CC BY 4.0**, credited in the app |
+| **Bright Sky** (api.brightsky.dev, data by Deutscher Wetterdienst) and **MET Norway** (api.met.no) | Arctolite Weather for Mac | Official weather warnings for Germany and Norway, by coordinates | **CC BY 4.0**, credited in the app |
 | **ipwho.is, ipapi.co, api.bigdatacloud.net** | Arctolite Weather, the Weather widget | Rough location from your connection; place name for precise location | Each provider's terms |
 | **unpkg.com** | Arctolite Weather | Loads Leaflet for the radar map | — |
 | **OpenSubtitles API** (api.opensubtitles.com) | Arctolite Player | Subtitle search and download, with **your own** API key and optional account | https://www.opensubtitles.com |
@@ -314,3 +328,27 @@ licences and attributions the providers ask for are listed here.
 
 Feeds you follow in Arctolite News, mail servers you add to Arctolite Mail, calendars you subscribe to, and web pages you open
 are contacted directly, under their own terms.
+
+## Arctolite for Mac 1.2.0: data built into the apps
+| What | Where | Source and licence |
+|---|---|---|
+| **World English Bible** | Bible (works offline from the start) | Text from github.com/seven1m/open-bibles, **public domain**. The name is a trademark of eBible.org, used only to identify the text. |
+| **Bible cross references** | Bible | **OpenBible.info** (www.openbible.info/labs/cross-references), **CC BY 4.0**. Converted to a smaller form. |
+| **Stars and constellations** | Almanac's star map | **Wikidata**, **CC0 1.0** (made with `mac/Apps/Almanac/Data/make-sky.py`). |
+| **Leaflet 1.9.4** | Weather's map | © Volodymyr Agafonkin and contributors, BSD 2-Clause (built in, not loaded from a server). |
+| **Physical constants** | Calculator | CODATA 2022 values (NIST), facts in the public domain. |
+
+## Arctolite for Mac: libraries in every app
+Each Mac app is self-contained: besides the libraries listed above for its Windows sibling, it includes the ones below. The full licence texts are in
+`Arctolite-Mac-Licenses.txt`, next to the downloads on the release page.
+
+| Library | Licence |
+|---|---|
+| **.NET 10 runtime** (10.0.14) | © .NET Foundation and Contributors, **MIT** (https://github.com/dotnet/runtime) |
+| **Avalonia 12.2.1** (Desktop, Native, Skia, HarfBuzz, Themes.Fluent, Fonts.Inter) | © The AvaloniaUI Project, **MIT** (https://github.com/AvaloniaUI/Avalonia). The Inter font: SIL Open Font License 1.1 |
+| **MicroCom.Runtime 0.11.7** | © Nikita Tsukanov, **MIT** |
+| **SkiaSharp 3.119.4** and **HarfBuzzSharp 8.3.1.3** | © Microsoft Corporation, **MIT** (https://github.com/mono/SkiaSharp); Skia © Google, BSD 3-Clause; HarfBuzz, "Old MIT" licence |
+| **SQLitePCLRaw 3.0.5** (core, config, provider, bundle) | © SourceGear, LLC, **Apache 2.0**; SQLite itself is in the public domain |
+| **System.IO.Packaging 10.0.2** | © Microsoft Corporation, **MIT** |
+| **sherpa-onnx 1.13.8** (AI, voices) | © Xiaomi Corporation, **Apache 2.0** |
+| **llama.cpp** (AI) | **MIT**; its licence is inside the app |

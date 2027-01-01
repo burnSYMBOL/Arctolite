@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctolitePlayer</AssemblyName><Product>Arctolite Player</Product></PropertyGroup>
+  <ItemGroup><PackageReference Include="LibVLCSharp" Version="3.10.2" /></ItemGroup>
+  <!-- VLC's libraries and the player's own picture module (Display/), put together in obj/vlc. -->
+  <Target Name="Engine" BeforeTargets="CoreCompile"><Exec Command="./vlc.sh obj/vlc" WorkingDirectory="$(MSBuildProjectDirectory)" /></Target>
+</Project>

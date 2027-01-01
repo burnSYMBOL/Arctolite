@@ -1,0 +1,15 @@
+<Project>
+  <!-- Arctolite for Mac: its own version, apart from the Windows app's (../Directory.Build.props isn't read here). -->
+  <PropertyGroup>
+    <Version>1.2.2</Version>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>14</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <Company>burnSYMBOL.com</Company>
+    <AvaloniaVersion>12.2.1</AvaloniaVersion>
+    <NoWarn>$(NoWarn);CS1591;CS0649;CS8981;CS1587</NoWarn>
+  </PropertyGroup>
+</Project>

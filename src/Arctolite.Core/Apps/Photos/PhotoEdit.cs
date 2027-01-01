@@ -7,11 +7,14 @@ namespace Arctolite.Core.Apps.Photos;
 /// </summary>
 public static class PhotoEdit
 {
-    /// <summary>The whole recipe: geometry, then light and colour.</summary>
+    /// <summary>The whole recipe: repairs, geometry, light and colour, then filter, curves and detail.</summary>
     public static (byte[] pixels, int w, int h) Render(byte[] bgra, int w, int h, EditRecipe recipe, CancellationToken ct = default)
     {
-        var (px, ow, oh) = recipe.HasGeometry ? Geometry(bgra, w, h, recipe, ct) : ((byte[])bgra.Clone(), w, h);
+        // Repairs work on a copy of their own, which then needs no second copy below.
+        var from = recipe.HasRepairs ? PhotoRepair.Apply(bgra, w, h, recipe, ct) : bgra;
+        var (px, ow, oh) = recipe.HasGeometry ? Geometry(from, w, h, recipe, ct) : (ReferenceEquals(from, bgra) ? (byte[])bgra.Clone() : from, w, h);
         if (recipe.HasColour) Adjust(px, recipe, ct);
+        if (recipe.HasLook) PhotoLook.Apply(px, ow, oh, recipe, true, ct);
         return (px, ow, oh);
     }
 
@@ -64,7 +67,7 @@ public static class PhotoEdit
         return (dst, ow, oh);
     }
 
-    static void Sample(byte[] src, int w, int h, double x, double y, byte[] dst, int at)
+    internal static void Sample(byte[] src, int w, int h, double x, double y, byte[] dst, int at)
     {
         x = Math.Clamp(x, 0, w - 1);
         y = Math.Clamp(y, 0, h - 1);

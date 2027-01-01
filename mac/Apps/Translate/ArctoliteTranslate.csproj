@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteTranslate</AssemblyName><Product>Arctolite Translate</Product></PropertyGroup>
+  <ItemGroup>
+    <!-- Speech is Arctolite AI's (Apple's recognition and voices, on this Mac), the camera Arctolite Camera's. -->
+    <Compile Include="../AI/MacSpeech.cs;../AI/Listener.cs;../AI/SpeechParts.cs;../AI/Speaker.cs" LinkBase="Shared" />
+    <Compile Include="../Camera/CameraEngine.cs;../Camera/Native.cs" LinkBase="Shared/Camera" />
+    <Content Include="obj/native/libarctolitecamera.dylib" Link="libarctolitecamera.dylib" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="NativePart" BeforeTargets="AssignTargetPaths;CoreCompile"><Exec Command="../Camera/Native/build.sh obj/native" WorkingDirectory="$(MSBuildProjectDirectory)" /></Target>
+</Project>

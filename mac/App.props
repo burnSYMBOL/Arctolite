@@ -1,0 +1,13 @@
+<Project>
+  <!-- What every app's project shares: WPF's names for Avalonia's types, so the Windows source moves over nearly as it is. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>Arctolite</RootNamespace>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Kit/Arctolite.Mac.Kit.csproj" />
+    <Compile Include="$(MSBuildThisFileDirectory)Kit/Usings.cs" Link="Usings.cs" />
+    <InternalsVisibleTo Include="Shots" />
+  </ItemGroup>
+</Project>

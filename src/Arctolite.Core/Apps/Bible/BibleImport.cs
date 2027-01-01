@@ -10,7 +10,14 @@ public enum BibleFormat { Osis, Usfx, Zefania, Json }
 /// One verse as imported: plain text (footnotes, cross references and headings removed), the words of Jesus as
 /// character ranges ("start:length,…"; empty when the text doesn't mark them), and whether a paragraph starts here.
 /// </summary>
-public sealed record ImportedVerse(int Book, int Chapter, int Verse, string Text, string Red, bool Paragraph);
+public sealed record ImportedVerse(int Book, int Chapter, int Verse, string Text, string Red, bool Paragraph)
+{
+    /// <summary>The translators' footnotes, each with its place in the text; null unless they were asked for.</summary>
+    public IReadOnlyList<VerseFootnote>? Notes { get; init; }
+}
+
+/// <summary>A translators' footnote: how many characters of the verse come before it, and its words.</summary>
+public sealed record VerseFootnote(int At, string Text);
 
 /// <summary>
 /// Reads OSIS (container or milestone verses), USFX and Zefania XML Bibles into verses, streaming (a 17 MB file
@@ -29,7 +36,8 @@ public static class BibleImport
         "NOTE", "INFORMATION", "CAPTION", "REMARK", "XREF",
     };
 
-    public static IEnumerable<ImportedVerse> Read(Stream xml, BibleFormat format)
+    /// <param name="notes">Keeps the footnotes too (<see cref="ImportedVerse.Notes"/>); left out unless asked for.</param>
+    public static IEnumerable<ImportedVerse> Read(Stream xml, BibleFormat format, bool notes = false)
     {
         var merged = new Dictionary<int, ImportedVerse>();
         var order = new List<int>();
@@ -41,11 +49,12 @@ public static class BibleImport
             {
                 // The same verse twice (split by a heading in some sources): join them.
                 var shifted = string.Join(",", v.Red.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => { var p = x.Split(':'); return (int.Parse(p[0]) + old.Text.Length + 1) + ":" + p[1]; }));
-                merged[id] = old with { Text = old.Text + " " + v.Text, Red = string.Join(",", new[] { old.Red, shifted }.Where(s => s.Length > 0)) };
+                merged[id] = old with { Text = old.Text + " " + v.Text, Red = string.Join(",", new[] { old.Red, shifted }.Where(s => s.Length > 0)),
+                    Notes = v.Notes is null ? old.Notes : [.. old.Notes ?? [], .. v.Notes.Select(n => n with { At = n.At + old.Text.Length + 1 })] };
             }
             else { merged[id] = v; order.Add(id); }
         }
-        var reader = new VerseBuilder(Add);
+        var reader = new VerseBuilder(Add) { KeepNotes = notes };
         if (format == BibleFormat.Json) ReadJson(xml, reader);
         else
         {
@@ -66,6 +75,10 @@ public static class BibleImport
     internal sealed class VerseBuilder(Action<ImportedVerse> emit)
     {
         readonly StringBuilder _text = new();
+        /// <summary>Footnotes are kept, not only left out of the text.</summary>
+        public bool KeepNotes { get; init; }
+        List<VerseFootnote>? _notes;
+        public void Note(string text) { text = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)); if (_open && text.Length > 0) (_notes ??= new()).Add(new(_text.Length, text)); }
         readonly List<(int Start, int Length)> _red = new();
         /// <summary>Characters in supplied (italic) words: a red range broken only by them is joined at the end.</summary>
         readonly List<bool> _italic = new();
@@ -82,6 +95,7 @@ public static class BibleImport
         public void Discard()
         {
             _open = false;
+            _notes = null;
             _text.Clear();
             _red.Clear();
             _italic.Clear();
@@ -131,7 +145,8 @@ public static class BibleImport
             var red = string.Join(",", _red.Select(x => x.Start + ":" + x.Length));
             var italic = _italic.ToArray();
             red = BibleVerseText.MergeRed(text, red, i => i < italic.Length && italic[i]);
-            emit(new ImportedVerse(_book, _chapter, _verse, text, red, _para));
+            emit(new ImportedVerse(_book, _chapter, _verse, text, red, _para) { Notes = _notes });
+            _notes = null;
             _text.Clear();
             _red.Clear();
             _italic.Clear();
@@ -153,6 +168,21 @@ public static class BibleImport
         if (r.IsEmptyElement) return;
         int depth = r.Depth;
         while (r.Read() && !(r.NodeType == XmlNodeType.EndElement && r.Depth == depth)) { }
+    }
+
+    /// <summary>A footnote's words, without its own "1:1" or letter; everything else that isn't scripture is passed over.</summary>
+    static void SkipOrNote(XmlReader r, VerseBuilder v)
+    {
+        bool note = v.KeepNotes && v.Open && (r.LocalName is "f" or "NOTE" || r.LocalName == "note" && r.GetAttribute("type") is not ("crossReference" or "cross-reference" or "strongsMarkup"));
+        if (!note || r.IsEmptyElement) { SkipElement(r); return; }
+        int depth = r.Depth, label = -1; var sb = new StringBuilder();
+        while (r.Read() && !(r.NodeType == XmlNodeType.EndElement && r.Depth == depth))
+        {
+            if (r.NodeType == XmlNodeType.Element && r.LocalName is "fr" && !r.IsEmptyElement && label < 0) label = r.Depth;
+            else if (r.NodeType == XmlNodeType.EndElement && r.Depth == label) label = -1;
+            else if (label < 0 && r.NodeType is (XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.SignificantWhitespace or XmlNodeType.Whitespace)) sb.Append(r.Value);
+        }
+        v.Note(sb.ToString());
     }
 
     // ───────── USFX ─────────
@@ -191,7 +221,7 @@ public static class BibleImport
                             if (!r.IsEmptyElement) wj++;
                             break;
                         default:
-                            if (Skip.Contains(r.LocalName)) SkipElement(r);
+                            if (Skip.Contains(r.LocalName)) SkipOrNote(r, v);
                             break;
                     }
                     break;
@@ -256,7 +286,7 @@ public static class BibleImport
                             v.Space();
                             break;
                         default:
-                            if (Skip.Contains(r.LocalName)) SkipElement(r);
+                            if (Skip.Contains(r.LocalName)) SkipOrNote(r, v);
                             break;
                     }
                     break;
@@ -311,7 +341,7 @@ public static class BibleImport
                             v.Space();
                             break;
                         default:
-                            if (Skip.Contains(r.LocalName)) SkipElement(r);
+                            if (Skip.Contains(r.LocalName)) SkipOrNote(r, v);
                             break;
                     }
                     break;

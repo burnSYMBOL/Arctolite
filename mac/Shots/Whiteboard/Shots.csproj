@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Checks.props" />
+  <ItemGroup><ProjectReference Include="../../Apps/Whiteboard/ArctoliteWhiteboard.csproj" /></ItemGroup>
+  <ItemGroup><None Include="windows.isf" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+  <Target Name="WebLibrary" AfterTargets="Build"><Exec Command="&quot;$(MSBuildThisFileDirectory)../../Kit/Native/build.sh&quot; &quot;$(OutDir)web&quot;" /></Target>
+</Project>

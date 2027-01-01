@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteAI</AssemblyName><Product>Arctolite AI</Product></PropertyGroup>
+  <ItemGroup>
+    <!-- sherpa-onnx speaks with the natural voices. Only its C# part comes with the app; its engine is downloaded with the first voice (NaturalVoices). -->
+    <PackageReference Include="org.k2fsa.sherpa.onnx" Version="1.13.8" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.osx-arm64" Version="1.13.8" ExcludeAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.osx-x64" Version="1.13.8" ExcludeAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.linux-x64" Version="1.13.8" ExcludeAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.linux-arm64" Version="1.13.8" ExcludeAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.android-x64" Version="1.13.8" ExcludeAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.android-arm64" Version="1.13.8" ExcludeAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.win-x64" Version="1.13.8" ExcludeAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.win-x86" Version="1.13.8" ExcludeAssets="all" />
+    <PackageReference Include="org.k2fsa.sherpa.onnx.runtime.win-arm64" Version="1.13.8" ExcludeAssets="all" />
+  </ItemGroup>
+</Project>

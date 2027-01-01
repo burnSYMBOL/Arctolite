@@ -47,7 +47,8 @@ public static class EngineProtocol
     /// The request that translates <paramref name="text"/> through one model, or two chained through English. Throws
     /// when the models don't chain (es→en then en→fr) or a model is missing its files, so a wrong model is never run.
     /// </summary>
-    public static string TranslateRequest(int id, IReadOnlyList<InstalledPair> legs, string text, string? baseUrl = null)
+    /// <param name="html">Each line is HTML (text escaped, tags closed): the engine keeps the tags where their words go. For web pages.</param>
+    public static string TranslateRequest(int id, IReadOnlyList<InstalledPair> legs, string text, string? baseUrl = null, bool html = false)
     {
         if (legs.Count is < 1 or > 2) throw new TranslateEngineException("A translation needs one or two language models.");
         for (int i = 0; i < legs.Count; i++)
@@ -63,7 +64,7 @@ public static class EngineProtocol
             files = p.Files.Where(f => LanguageCatalog.UsedFileTypes.Contains(f.FileType))
                 .ToDictionary(f => f.FileType, f => Url("models/" + p.Key + "/" + ModelStore.SafeName(f.Name), baseUrl)),
         }).ToArray();
-        return WithId(id, new { op = "translate", legs = payload, text });
+        return html ? WithId(id, new { op = "translate", legs = payload, text, html }) : WithId(id, new { op = "translate", legs = payload, text });
     }
 
     /// <summary>Reads one message from the page (null when it isn't one of ours).</summary>
@@ -195,7 +196,7 @@ async function translate(m) {
   const messages = new bergamot.VectorString(), options = new bergamot.VectorResponseOptions();
   const index = [];
   parts.forEach((p, i) => {
-    if (p[2].length > 0) { messages.push_back(p[2]); options.push_back({ qualityScores: false, alignment: false, html: false }); index.push(i); }
+    if (p[2].length > 0) { messages.push_back(p[2]); options.push_back({ qualityScores: false, alignment: false, html: m.html === true }); index.push(i); }
   });
   let responses = null;
   try {

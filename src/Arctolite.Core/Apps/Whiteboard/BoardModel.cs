@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Arctolite.Core.Apps.Whiteboard;
 
 /// <summary>A board's background pattern.</summary>
@@ -50,6 +52,51 @@ public sealed class BoardItemData
     /// <summary>Link: the web address.</summary>
     public string? Url { get; set; }
 
+    // What came later is written only when it's used, so boards without it read and look the same everywhere. An app
+    // that doesn't know a value keeps it and draws the item plainly.
+
+    /// <summary>Turned clockwise about its middle, in degrees (X, Y, W and H are those of the unturned item).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Turn { get; set; }
+    /// <summary>Items (and ink) with the same text here are one group: picked and moved together.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Group { get; set; }
+    /// <summary>Can't be moved, changed or removed until it's unlocked.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Locked { get; set; }
+    /// <summary>Shape: one of <see cref="BoardForms"/>; <see cref="Shape"/> then holds the nearest plain outline.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Form { get; set; }
+    /// <summary>The outline or line: "dash" or "dot"; null is a plain one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Dash { get; set; }
+    /// <summary>How see-through the item is: 0 (not at all) to 0.9.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Fade { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Bold { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Italic { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Underline { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool Strike { get; set; }
+    /// <summary>"left", "center" or "right"; null: as the kind of item has it (shapes in the middle, others left).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Align { get; set; }
+    /// <summary>"serif", "mono", "round" or "hand"; null is the plain one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Font { get; set; }
+    /// <summary>The text's own colour on a note, shape or table; null picks a readable one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? TextColor { get; set; }
+    /// <summary>Image: what is cut off at the left, top, right and bottom, as parts of the whole (0 to 1).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double[]? Crop { get; set; }
+    /// <summary>A table (a shape whose text has a line for each row and a tab between cells, see <see cref="BoardTable"/>): how wide its columns are, against each other.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double[]? Cols { get; set; }
+    /// <summary>A table's row heights, against each other.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double[]? Rows { get; set; }
+    /// <summary>A table's first row is a heading.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public bool HeadRow { get; set; }
+    /// <summary>Connector: where an end lies that isn't on an item (x, y).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double[]? FromAt { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double[]? ToAt { get; set; }
+
+    [JsonIgnore] public bool IsTable => Kind == BoardItemKind.Shape && Cols is { Length: > 0 } && Rows is { Length: > 0 };
+
+    /// <summary>Takes over everything of another one but its id (undo and redo).</summary>
+    public void Set(BoardItemData o)
+    {
+        Kind = o.Kind; X = o.X; Y = o.Y; W = o.W; H = o.H; Text = o.Text; Color = o.Color; FontSize = o.FontSize; Image = o.Image; Layer = o.Layer; Shape = o.Shape; Stroke = o.Stroke; TextTop = o.TextTop; From = o.From; To = o.To; Route = o.Route; ArrowEnd = o.ArrowEnd; ArrowStart = o.ArrowStart; LineWidth = o.LineWidth; Url = o.Url; Turn = o.Turn; Group = o.Group; Locked = o.Locked; Form = o.Form; Dash = o.Dash; Fade = o.Fade; Bold = o.Bold; Italic = o.Italic; Underline = o.Underline; Strike = o.Strike; Align = o.Align; Font = o.Font; TextColor = o.TextColor; Crop = o.Crop; Cols = o.Cols; Rows = o.Rows; HeadRow = o.HeadRow; FromAt = o.FromAt; ToAt = o.ToAt;
+    }
+
     public BoardItemData Clone(bool newId)
     {
         var c = (BoardItemData)MemberwiseClone();
@@ -76,8 +123,22 @@ public sealed class BoardDoc
     public List<BoardLayerData> Layers { get; set; } = new();
     /// <summary>The layer new ink and items go on.</summary>
     public string? ActiveLayer { get; set; }
+    /// <summary>The views to show one after another when presenting; none on most boards.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public List<BoardScene>? Scenes { get; set; }
     public DateTime Created { get; set; } = DateTime.Now;
     public DateTime Modified { get; set; } = DateTime.Now;
+}
+
+/// <summary>A scene: a named part of the board that fills the screen when presenting.</summary>
+public sealed class BoardScene
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Name { get; set; } = "Scene 1";
+    public double X { get; set; }
+    public double Y { get; set; }
+    public double W { get; set; }
+    public double H { get; set; }
+    public BoardScene Clone() => (BoardScene)MemberwiseClone();
 }
 
 /// <summary>A layer: a name, and whether it's hidden or locked (locked layers can't be drawn on, erased or selected).</summary>

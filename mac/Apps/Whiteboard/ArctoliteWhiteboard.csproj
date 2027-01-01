@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteWhiteboard</AssemblyName><Product>Arctolite Whiteboard</Product></PropertyGroup>
+  <ItemGroup><Using Include="Arctolite.UI.Apps" /><Using Include="Arctolite.Services" /></ItemGroup>
+  <!-- Shared with Music: noticing that nobody can see the window. -->
+  <ItemGroup><Compile Include="../Music/WindowSight.cs" Link="Shared/WindowSight.cs" /><Compile Include="../Music/Native.cs" Link="Shared/MusicNative.cs" /></ItemGroup>
+  <ItemGroup><PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" /></ItemGroup>
+</Project>

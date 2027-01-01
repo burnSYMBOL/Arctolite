@@ -21,7 +21,18 @@ public sealed class CalendarInfo
     public string? ETag { get; set; }
     /// <summary>Subscriptions: show alerts from the feed (off by default, like iOS).</summary>
     public bool Alerts { get; set; }
-    public bool ReadOnly => Kind != CalendarKind.Local;
+    /// <summary>The Mac's own calendars (Kind Windows there): events may be added and changed.</summary>
+    public bool Writable { get; set; }
+    public bool ReadOnly => Kind != CalendarKind.Local && !(Kind == CalendarKind.Windows && Writable);
+}
+
+/// <summary>Someone invited to an event. Status: accepted, declined, tentative or empty (no answer yet).</summary>
+public sealed class Invitee
+{
+    public string Name { get; set; } = "";
+    public string? Email { get; set; }
+    public string Status { get; set; } = "";
+    public bool Optional { get; set; }
 }
 
 /// <summary>
@@ -55,6 +66,17 @@ public sealed class CalEvent
     public string? Color { get; set; }
     public bool Tentative { get; set; }
     public DateTime ModifiedUtc { get; set; } = DateTime.UtcNow;
+    /// <summary>Minutes on the way there: shown before the event, and alerts count from when you leave.</summary>
+    public int? Travel { get; set; }
+    /// <summary>Attached files: names of the app's own copies.</summary>
+    public List<string>? Files { get; set; }
+    public List<Invitee>? Invitees { get; set; }
+    /// <summary>Who invited (a name, or the address when there's none).</summary>
+    public string? Organizer { get; set; }
+    public string? OrganizerEmail { get; set; }
+    public int Sequence { get; set; }
+    /// <summary>The repeat of an event whose times somebody else already worked out (the Mac's calendars): only to show and to change, never expanded here.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public string? SeriesRule { get; set; }
 
     public TimeSpan Duration => End > Start ? End - Start : AllDay ? TimeSpan.FromDays(1) : TimeSpan.Zero;
     public bool Repeats => !string.IsNullOrEmpty(RRule) || RDates.Count > 0;
@@ -65,6 +87,8 @@ public sealed class CalEvent
         c.ExDates = new List<DateTime>(ExDates);
         c.RDates = new List<DateTime>(RDates);
         c.Alerts = new List<int>(Alerts);
+        c.Files = Files is null ? null : new List<string>(Files);
+        c.Invitees = Invitees?.Select(i => new Invitee { Name = i.Name, Email = i.Email, Status = i.Status, Optional = i.Optional }).ToList();
         return c;
     }
 }

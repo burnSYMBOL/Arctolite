@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Json.Serialization;
 
 namespace Arctolite.Core.Apps.Memos;
 
@@ -24,12 +25,22 @@ public sealed class Memo
     public bool SkipSilence { get; set; }
     /// <summary>Playback speed for this recording.</summary>
     public double Speed { get; set; } = 1;
+    /// <summary>The folder it's in (null: none).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Folder { get; set; }
+    /// <summary>The language spoken in it (null: the one in Settings).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public string? Language { get; set; }
+    /// <summary>Marked places, in order.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<MemoMarker>? Markers { get; set; }
 }
+
+/// <summary>A marked place in a recording.</summary>
+public sealed class MemoMarker { public double At { get; set; } public string Name { get; set; } = ""; }
 
 /// <summary>The memos list and the settings (memos.json in the app's data folder).</summary>
 public sealed class MemoData
 {
     public List<Memo> Memos { get; set; } = new();
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] public List<string>? Folders { get; set; }
 }
 
 /// <summary>Names: the default title (date and time, never a place) and safe, unique file names.</summary>

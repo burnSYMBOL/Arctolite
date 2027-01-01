@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteReader</AssemblyName><Product>Arctolite Reader</Product></PropertyGroup>
+  <ItemGroup><Using Include="Arctolite.UI.Apps" /><Using Include="Arctolite.Services" /><Using Include="Arctolite.Core.Apps.Reader" /><Using Include="Arctolite.UI.Apps.Music" /></ItemGroup>
+  <!-- Pages are painted straight onto Avalonia's own Skia canvas. -->
+  <ItemGroup><PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" /></ItemGroup>
+</Project>

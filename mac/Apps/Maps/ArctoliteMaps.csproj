@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteMaps</AssemblyName><Product>Arctolite Maps</Product></PropertyGroup>
+  <!-- The OpenStreetMap map: MapLibre GL JS 5.24.1 (BSD-3-Clause, see THIRD-PARTY-NOTICES), the same files as on Windows. -->
+  <ItemGroup><EmbeddedResource Include="../../../assets/maplibre/*.*" LogicalName="MapLibre.%(Filename)%(Extension)" /></ItemGroup>
+</Project>

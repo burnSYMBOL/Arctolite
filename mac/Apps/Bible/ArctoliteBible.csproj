@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The World English Bible and the cross-references are inside (made by "Shots pack", see Shots/Bible/Pack.cs); the other texts are downloaded on a click and checked (Arctolite.Core/Apps/Bible/BibleCatalog.cs). -->
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteBible</AssemblyName><Product>Arctolite Bible</Product></PropertyGroup>
+  <ItemGroup><EmbeddedResource Include="Data/web.br" LogicalName="web.br" /><EmbeddedResource Include="Data/related.br" LogicalName="related.br" /></ItemGroup>
+</Project>

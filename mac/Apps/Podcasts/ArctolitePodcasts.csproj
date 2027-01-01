@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctolitePodcasts</AssemblyName><Product>Arctolite Podcasts</Product></PropertyGroup>
+  <ItemGroup>
+    <!-- Notices when nobody can see the window, as Music does. -->
+    <Compile Include="../Music/WindowSight.cs" Link="Shared/WindowSight.cs" />
+    <Compile Include="../Music/Native.cs" Link="Shared/MusicNative.cs" />
+    <Content Include="obj/native/libarctolitepodcasts.dylib" Link="libarctolitepodcasts.dylib" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The player's own library (Native/): beside the program, where .NET looks by itself. -->
+  <Target Name="NativePart" BeforeTargets="AssignTargetPaths;CoreCompile"><Exec Command="Native/build.sh obj/native" WorkingDirectory="$(MSBuildProjectDirectory)" /></Target>
+</Project>

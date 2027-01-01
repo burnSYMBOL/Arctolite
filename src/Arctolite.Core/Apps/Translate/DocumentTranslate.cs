@@ -90,9 +90,9 @@ public static class PdfTranslate
 
     /// <summary>
     /// The PDF with each block's translation over it. <paramref name="fonts"/> are TrueType files tried in order for
-    /// each block (the first that has every character); throws <see cref="PdfLayoutException"/> when none can.
+    /// each block (the first that has every character); <paramref name="noFrame"/>: no hairline round the white patches; throws <see cref="PdfLayoutException"/> when none can.
     /// </summary>
-    public static byte[] Write(byte[] pdf, IReadOnlyList<PdfTextBlock> blocks, IReadOnlyList<string> translations, IReadOnlyList<byte[]> fonts, CancellationToken ct = default)
+    public static byte[] Write(byte[] pdf, IReadOnlyList<PdfTextBlock> blocks, IReadOnlyList<string> translations, IReadOnlyList<byte[]> fonts, CancellationToken ct = default, bool noFrame = false)
     {
         using var doc = PdfDocument.Open(pdf);
         using var builder = new PdfDocumentBuilder();
@@ -116,6 +116,7 @@ public static class PdfTranslate
                 double pad = 1;
                 var (size, lines) = Fit(text, b.Width + 2 * pad, b.Height + 2 * pad, b.FontSize, (t, s) => Width(page, font, t, s));
                 page.SetTextAndFillColor(255, 255, 255);
+                if (noFrame) page.SetStrokeColor(255, 255, 255);
                 page.DrawRectangle(new PdfPoint(b.Left - pad, b.Bottom - pad), b.Width + 2 * pad, b.Height + 2 * pad, 0, true);
                 page.SetTextAndFillColor(0, 0, 0);
                 double top = b.Bottom + b.Height;

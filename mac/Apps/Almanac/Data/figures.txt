@@ -1,0 +1,88 @@
+And:Alpha Delta Beta Gamma;Beta Mu Nu;Delta Epsilon Zeta
+Ant:Epsilon Alpha Iota
+Aps:Alpha Gamma Beta
+Aqr:Epsilon Beta Alpha Gamma Zeta Eta;Alpha Theta Lambda Tau2 Delta;Lambda Phi
+Aql:Gamma Alpha Beta;Alpha Delta Zeta;Delta Lambda;Delta Eta Theta;Alpha Gamma Zeta
+Ara:Theta Alpha Beta Gamma Delta;Beta Zeta Eta;Alpha Epsilon1 Zeta
+Ari:Gamma Beta Alpha 41
+Aur:Alpha Beta Theta Tau.Beta Iota Eta Epsilon Alpha;Alpha Delta Beta
+Boo:Alpha Epsilon Delta Beta Gamma Rho Alpha;Eta Alpha Zeta
+Cae:Alpha Beta
+Cam:Beta Alpha;Beta CS
+Cnc:Iota Gamma Delta Alpha;Delta Beta
+CVn:Alpha Beta
+CMa:Alpha Beta;Alpha Omicron2 Delta Eta;Delta Epsilon Zeta;Alpha Gamma Iota Alpha
+CMi:Alpha Beta
+Cap:Alpha Beta Psi Omega Zeta Delta Gamma Iota Theta Alpha
+Car:Alpha Beta Omega Theta Iota Epsilon;Iota Upsilon Beta
+Cas:Beta Alpha Gamma Delta Epsilon
+Cen:Alpha Beta Epsilon Zeta Mu Nu Theta Iota;Zeta Gamma Delta Pi Lambda;Mu Phi Eta Kappa;Epsilon Gamma
+Cep:Alpha Beta Gamma Iota Zeta Alpha;Beta Iota;Alpha Eta Theta;Zeta Delta
+Cet:Alpha Gamma Delta Zeta Theta Eta Beta Iota;Zeta Tau Beta;Alpha Mu;Gamma Xi2
+Cha:Alpha Gamma Beta
+Cir:Beta Alpha Gamma
+Col:Epsilon Alpha Beta Eta;Beta Gamma Delta
+Com:Alpha Beta Gamma
+CrA:Gamma Alpha Beta Delta
+CrB:Theta Beta Alpha Gamma Delta Epsilon Iota
+Crv:Alpha Epsilon Beta Delta Gamma Epsilon
+Crt:Alpha Beta Gamma Delta Alpha;Delta Epsilon Theta;Gamma Zeta Eta
+Cru:Alpha Gamma;Beta Delta
+Cyg:Alpha Gamma Eta Beta;Zeta Epsilon Gamma Delta Iota2 Kappa
+Del:Epsilon Beta Alpha Gamma2 Delta Beta
+Dor:Gamma Alpha Beta Delta
+Dra:Lambda Kappa Alpha Iota Theta Eta Zeta Phi Chi;Phi Delta Xi Nu Beta Gamma Xi;Delta Epsilon
+Equ:Alpha Delta Gamma
+Eri:Beta Mu Nu Omicron1 Gamma Delta Epsilon Eta Tau1 Tau3 Tau4 Tau5 Tau6 Upsilon2 Upsilon3 Upsilon4 g Theta Iota Kappa Phi Chi Alpha
+For:Alpha Beta Nu
+Gem:Alpha Tau Epsilon Mu Eta;Beta Upsilon Delta Zeta Gamma;Alpha Beta Kappa;Delta Lambda Xi;Tau Theta;Epsilon Nu
+Gru:Gamma Lambda Delta1 Beta Epsilon Zeta;Alpha Beta Iota
+Her:Zeta Eta Pi Epsilon Zeta Beta Gamma;Epsilon Delta Alpha;Delta Lambda Mu Xi Omicron;Eta Sigma Tau;Pi Rho Theta Iota
+Hor:Alpha Iota
+Hya:Eta Sigma Delta Epsilon Zeta Eta;Zeta Theta Iota Alpha Upsilon1 Lambda Mu Nu Xi Beta Gamma Pi
+Hyi:Alpha Delta Epsilon Gamma Beta Alpha
+Ind:Alpha Theta;Alpha Beta
+Lac:Beta Alpha 5 2 1
+Leo:Alpha Eta Gamma Zeta Mu Epsilon;Gamma Delta Beta Theta Alpha;Theta Delta;Theta Iota Sigma
+LMi:46 Beta 21;Beta 30
+Lep:Epsilon Mu Alpha Beta Epsilon;Alpha Zeta Eta;Beta Gamma Delta;Mu Lambda;Mu Kappa
+Lib:Sigma Alpha Beta Gamma Alpha;Gamma Upsilon Tau
+Lup:Zeta Alpha Beta Delta Gamma Epsilon Zeta;Gamma Eta;Delta Phi1 Chi
+Lyn:Alpha 38 31 21 15 2
+Lyr:Alpha Zeta Beta Gamma Delta2 Zeta;Alpha Epsilon
+Men:Alpha Gamma
+Mic:Gamma Epsilon;Gamma Alpha
+Mon:Alpha Delta Beta Gamma;Delta Epsilon 13
+Mus:Lambda Epsilon Alpha Beta Delta Gamma Alpha
+Nor:Gamma2 Epsilon;Gamma2 Eta
+Oct:Nu Beta Delta Nu
+Oph:Alpha Kappa Lambda Delta Epsilon Zeta Eta Beta Alpha;Eta Theta;Eta Xi;Beta Gamma Nu
+Ori:Alpha Gamma Delta Epsilon Zeta Kappa Beta Delta;Alpha Zeta;Alpha Lambda Gamma;Gamma Pi3;Pi1 Pi2 Pi3 Pi4 Pi5 Pi6;Alpha Mu Xi;Beta Eta Delta;Epsilon Sigma Iota
+Pav:Alpha Beta Gamma;Beta Delta Lambda Xi Pi Eta;Beta Epsilon Zeta
+Peg:Alpha Beta And.Alpha Gamma Alpha;Alpha Xi Zeta Theta Epsilon;Beta Eta Pi2;Beta Mu Lambda Iota Kappa
+Per:Eta Gamma Alpha Delta Epsilon Xi Zeta Omicron;Alpha Kappa Beta Rho;Eta Tau Iota Kappa;Delta 48 Mu
+Phe:Epsilon Alpha Beta Gamma Delta Zeta Beta;Epsilon Kappa Alpha
+Pic:Alpha Gamma Beta
+Psc:Alpha Omicron Eta Rho Phi Upsilon;Alpha Nu Mu Epsilon Delta Omega Iota Theta Gamma Kappa Lambda Iota
+PsA:Alpha Epsilon Mu Beta Gamma Delta Alpha
+Pup:Zeta Rho Xi 3 Pi Nu Tau;Zeta Sigma Nu;Pi Sigma
+Pyx:Beta Alpha Gamma
+Ret:Alpha Beta Delta Epsilon Alpha
+Sge:Gamma Delta Alpha;Delta Beta
+Sgr:Gamma2 Delta Epsilon Gamma2;Delta Lambda Phi Zeta Epsilon;Phi Sigma Tau Zeta;Delta Phi;Lambda Mu;Sigma Omicron Pi Rho1;Epsilon Eta;Tau Theta1 Iota Alpha;Iota Beta1
+Sco:Beta Delta Pi Rho;Delta Sigma Alpha Tau Epsilon Mu1 Zeta2 Eta Theta Iota1 Kappa Lambda Upsilon;Beta Nu
+Scl:Alpha Iota Delta Gamma Beta
+Sct:Alpha Beta Delta Gamma Alpha
+Ser:Iota Kappa Gamma Beta Iota;Beta Delta Alpha Epsilon Mu Oph.Delta;Oph.Eta Xi Omicron Eta Theta
+Sex:Gamma Alpha Beta
+Tau:Beta Epsilon Delta1 Gamma Theta2 Alpha Zeta;Gamma Lambda Xi Omicron;Lambda Nu;Gamma Mu
+Tel:Epsilon Alpha Zeta
+Tri:Alpha Beta Gamma Alpha
+TrA:Alpha Beta Gamma Alpha
+Tuc:Alpha Delta Zeta Beta1 Gamma Alpha
+UMa:Eta Zeta Epsilon Delta Gamma Beta Alpha Delta;Alpha 23 Omicron Upsilon Beta;Upsilon Theta Kappa;Theta Iota;Gamma Chi Psi Mu;Psi Lambda;Chi Nu Xi
+UMi:Alpha Delta Epsilon Zeta Beta Gamma Eta Zeta
+Vel:Gamma Lambda Psi Mu Phi Kappa Delta Gamma
+Vir:Alpha Theta Gamma Eta Beta Nu Omicron;Gamma Delta Epsilon;Alpha Zeta Delta;Zeta Tau 109;Alpha Kappa Iota Mu
+Vol:Alpha Beta Epsilon Delta Gamma Zeta Epsilon;Epsilon Alpha
+Vul:Alpha 13 23

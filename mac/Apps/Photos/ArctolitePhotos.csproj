@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctolitePhotos</AssemblyName><Product>Arctolite Photos</Product></PropertyGroup>
+  <ItemGroup>
+    <!-- Shared with Music: noticing that nobody can see the window. -->
+    <Compile Include="../Music/WindowSight.cs" Link="Shared/WindowSight.cs" />
+    <Compile Include="../Music/Native.cs" Link="Shared/MusicNative.cs" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <Content Include="obj/native/libarctolitephotos.dylib" Link="libarctolitephotos.dylib" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The app's own library: beside the program, where .NET looks by itself. -->
+  <Target Name="NativePart" BeforeTargets="AssignTargetPaths;CoreCompile"><Exec Command="Native/build.sh obj/native" WorkingDirectory="$(MSBuildProjectDirectory)" /></Target>
+</Project>

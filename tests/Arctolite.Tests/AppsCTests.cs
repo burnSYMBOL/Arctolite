@@ -295,6 +295,33 @@ public class ReminderLogicTests
     }
 
     [Fact]
+    public void An_invitation_reads_back_as_it_was_written()
+    {
+        var people = new[] { new Invitee { Name = "Kim Lee", Email = "kim@example.com", Status = "accepted" }, new Invitee { Email = "bo@example.com", Optional = true } };
+        var e = new CalEvent { Title = "Plan; talk", Start = new(2031, 3, 12, 15, 0, 0), End = new(2031, 3, 12, 16, 0, 0), TimeZone = "Europe/Oslo", Alerts = [15], Notes = "Bring tea", Travel = 20, Sequence = 2 };
+        var ics = IcsWriter.Request(e, "me@example.com", "Me", people); var one = ics.Replace("\r\n ", ""); var back = IcsParser.Parse(ics);
+        Assert.Equal("REQUEST", back.Method); Assert.Contains("DTSTART:20310312T140000Z", one); Assert.Contains("RSVP=TRUE", one); Assert.Contains("ORGANIZER;CN=\"Me\":mailto:me@example.com", one); Assert.DoesNotContain("VALARM", one); Assert.DoesNotContain("TRAVEL", one); Assert.DoesNotContain("PARTSTAT=ACCEPTED", one); Assert.Equal(1, one.Split("BEGIN:VEVENT").Length - 1); Assert.Equal(1, one.Split("END:VCALENDAR").Length - 1);
+        var ev = Assert.Single(back.Events); Assert.Equal(("Plan; talk", "Bring tea", 2, 2), (ev.Title, ev.Notes, ev.Sequence, ev.Invitees!.Count)); Assert.True(ev.Invitees[1].Optional); Assert.Equal(15, e.Alerts[0]);
+        // A series keeps its clock time, and carries the zone's own rules.
+        e.RRule = "FREQ=WEEKLY"; one = IcsWriter.Request(e, null, null, people).Replace("\r\n ", ""); Assert.Contains("DTSTART;TZID=Europe/Oslo:20310312T150000", one); Assert.Contains("BEGIN:DAYLIGHT\r\nDTSTART:19700329T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU\r\nTZOFFSETFROM:+0100\r\nTZOFFSETTO:+0200", one); Assert.Contains("BYMONTH=10;BYDAY=-1SU", one); Assert.DoesNotContain("ORGANIZER", one);
+        e.TimeZone = "America/New_York"; one = IcsWriter.Request(e, null, null, people); Assert.Contains("DTSTART:19700308T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU\r\nTZOFFSETFROM:-0500\r\nTZOFFSETTO:-0400", one); e.TimeZone = "Asia/Tokyo"; Assert.Contains("TZOFFSETTO:+0900", IcsWriter.Request(e, null, null, people)); e.AllDay = true; Assert.DoesNotContain("VTIMEZONE", IcsWriter.Request(e, null, null, people));
+    }
+
+    [Fact]
+    public void A_repeat_can_count_from_when_it_was_done()
+    {
+        var now = new DateTime(2026, 12, 4, 10, 0, 0);
+        var late = new Reminder { Due = new DateTime(2026, 12, 1, 18, 0, 0), HasTime = true, RRule = "FREQ=DAILY;INTERVAL=5", FromDone = true };
+        Assert.True(ReminderLogic.Complete(late, now)); Assert.Equal(new DateTime(2026, 12, 9, 18, 0, 0), late.Due);
+        var early = new Reminder { Due = new DateTime(2026, 12, 20), RRule = "FREQ=WEEKLY", FromDone = true };
+        ReminderLogic.Complete(early, now); Assert.Equal(new DateTime(2026, 12, 11), early.Due);
+        var hours = new Reminder { Due = new DateTime(2026, 12, 4, 7, 0, 0), HasTime = true, RRule = "FREQ=HOURLY;INTERVAL=3", FromDone = true };
+        ReminderLogic.Complete(hours, now); Assert.Equal(new DateTime(2026, 12, 4, 13, 0, 0), hours.Due);
+        var usual = new Reminder { Due = new DateTime(2026, 12, 1, 18, 0, 0), HasTime = true, RRule = "FREQ=DAILY;INTERVAL=5" };
+        ReminderLogic.Complete(usual, now); Assert.Equal(new DateTime(2026, 12, 6, 18, 0, 0), usual.Due);
+    }
+
+    [Fact]
     public void Smart_lists()
     {
         var now = new DateTime(2026, 12, 4, 10, 0, 0);

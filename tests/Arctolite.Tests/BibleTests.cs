@@ -110,6 +110,28 @@ public class BibleImportTests
     static List<ImportedVerse> Read(string xml, BibleFormat f) => BibleImport.Read(new MemoryStream(Encoding.UTF8.GetBytes(xml)), f).ToList();
 
     [Fact]
+    public void Footnotes_are_kept_only_when_asked_for()
+    {
+        const string xml = "<usfx><book id=\"GEN\"><c id=\"2\"/><p><v id=\"4\"/>in the day that Yahweh<f caller=\"+\"><fr>2:4 </fr><ft>God’s  proper\nName.</ft></f> God made<x caller=\"+\">Exodus 3:14</x> the earth<ve/><v id=\"5\"/>No plant<ve/></p></book></usfx>";
+        Stream S() => new MemoryStream(Encoding.UTF8.GetBytes(xml));
+        Assert.All(BibleImport.Read(S(), BibleFormat.Usfx), v => Assert.Null(v.Notes));
+        var all = BibleImport.Read(S(), BibleFormat.Usfx, notes: true).ToList();
+        Assert.Equal("in the day that Yahweh God made the earth", all[0].Text);
+        var n = Assert.Single(all[0].Notes!);
+        Assert.Equal(("God’s proper Name.", "in the day that Yahweh".Length), (n.Text, n.At));
+        Assert.Null(all[1].Notes);
+        var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N") + ".db");
+        try
+        {
+            BibleText.Create(path, all, new Dictionary<string, string>());
+            using (var t = BibleText.Open(path)) { Assert.True(t.HasFootnotes); Assert.Equal(n, Assert.Single(t.Footnotes(1, 2)[4])); Assert.Empty(t.Footnotes(1, 3)); }
+            BibleText.Create(path, BibleImport.Read(S(), BibleFormat.Usfx), new Dictionary<string, string>());
+            using (var t = BibleText.Open(path)) { Assert.False(t.HasFootnotes); Assert.Empty(t.Footnotes(1, 2)); }
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Usfx_text_red_letters_and_paragraphs()
     {
         var v = Read(Usfx, BibleFormat.Usfx);

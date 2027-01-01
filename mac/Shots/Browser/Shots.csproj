@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Arctolite Browser with real WebKit, off-screen, and a small web server on this Mac. -->
+  <Import Project="../Checks.props" />
+  <ItemGroup><ProjectReference Include="../../Apps/Browser/ArctoliteBrowser.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="../Translate/FakeEngine.cs" Link="FakeEngine.cs" /></ItemGroup>
+  <Target Name="WebLibrary" AfterTargets="Build"><Exec Command="&quot;$(MSBuildThisFileDirectory)../../Kit/Native/build.sh&quot; &quot;$(OutDir)web&quot;" /><Exec Command="&quot;$(MSBuildThisFileDirectory)../../Apps/Browser/Native/build.sh&quot; &quot;$(OutDir)web&quot;" /></Target>
+</Project>

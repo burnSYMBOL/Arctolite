@@ -148,15 +148,20 @@ public static class ConnectorGeometry
 /// <summary>Copying items: new ids, with connectors re-pointed at the copies (a connector whose ends aren't both copied is left out).</summary>
 public static class BoardItemsCopy
 {
-    public static List<BoardItemData> CloneWithNewIds(IEnumerable<BoardItemData> items, double dx = 0, double dy = 0)
+    /// <param name="groups">Which group became which (ink in the same groups is copied elsewhere).</param>
+    public static List<BoardItemData> CloneWithNewIds(IEnumerable<BoardItemData> items, double dx = 0, double dy = 0, Dictionary<string, string>? groups = null)
     {
         var src = items.ToList();
         var map = new Dictionary<string, string>();
         var result = new List<BoardItemData>();
+        // (Copies of a group are a group of their own.)
+        groups ??= new();
+        string? Group(string? g) => g is null ? null : groups.TryGetValue(g, out var n) ? n : groups[g] = Guid.NewGuid().ToString("N");
         foreach (var d in src.Where(d => d.Kind != BoardItemKind.Connector))
         {
             var c = d.Clone(true);
             map[d.Id] = c.Id;
+            c.Group = Group(d.Group);
             c.X += dx;
             c.Y += dy;
             if (c.Image is not null) c.Image = "images/" + c.Id + Path.GetExtension(c.Image);
@@ -164,10 +169,16 @@ public static class BoardItemsCopy
         }
         foreach (var d in src.Where(d => d.Kind == BoardItemKind.Connector))
         {
-            if (d.From is null || d.To is null || !map.TryGetValue(d.From, out var f) || !map.TryGetValue(d.To, out var t)) continue;
+            string? f = null, t = null;
+            // An end that lies free on the board needs no item.
+            if (d.From is null ? d.FromAt is null : !map.TryGetValue(d.From, out f)) continue;
+            if (d.To is null ? d.ToAt is null : !map.TryGetValue(d.To, out t)) continue;
             var c = d.Clone(true);
             c.From = f;
             c.To = t;
+            c.Group = Group(d.Group);
+            if (c.FromAt is { Length: 2 } a) c.FromAt = [a[0] + dx, a[1] + dy];
+            if (c.ToAt is { Length: 2 } b) c.ToAt = [b[0] + dx, b[1] + dy];
             result.Add(c);
         }
         return result;

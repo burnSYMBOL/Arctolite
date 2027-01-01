@@ -18,6 +18,8 @@ public sealed class Alarm
     public bool Enabled { get; set; } = true;
     /// <summary>A one-time alarm that has already rung is switched off; this remembers the day it was set for.</summary>
     public DateTime? OnceFor { get; set; }
+    /// <summary>A repeating alarm stays silent this once.</summary>
+    public DateTime? Skip { get; set; }
 
     public bool RepeatsOn(DayOfWeek d) => (Days & (1 << (int)d)) != 0;
 
@@ -28,10 +30,10 @@ public sealed class Alarm
         if (Days == 0 && OnceFor is { } once) return once > now ? once : null;
         var today = now.Date.AddHours(Hour).AddMinutes(Minute);
         if (Days == 0) return today > now ? today : today.AddDays(1);
-        for (int i = 0; i < 8; i++)
+        for (int i = 0; i < 15; i++)
         {
             var t = today.AddDays(i);
-            if (t > now && RepeatsOn(t.DayOfWeek)) return t;
+            if (t > now && RepeatsOn(t.DayOfWeek) && t != Skip) return t;
         }
         return null;
     }
@@ -42,7 +44,7 @@ public sealed class Alarm
         if (!Enabled) yield break;
         if (Days == 0) { if (Next(now) is { } once && once <= until) yield return once; yield break; }
         for (var t = now.Date.AddHours(Hour).AddMinutes(Minute); t <= until; t = t.AddDays(1))
-            if (t > now && RepeatsOn(t.DayOfWeek)) yield return t;
+            if (t > now && RepeatsOn(t.DayOfWeek) && t != Skip) yield return t;
     }
 
     /// <summary>"Never", "Every day", "Weekdays", "Weekends", "Mon Wed Fri".</summary>

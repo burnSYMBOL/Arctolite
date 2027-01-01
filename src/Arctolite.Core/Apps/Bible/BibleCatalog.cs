@@ -292,11 +292,14 @@ public static class BibleDownloader
         }
     }
 
+    /// <summary>Keep the translators' footnotes of what's downloaded (an app that shows them turns this on).</summary>
+    public static bool KeepNotes { get; set; }
+
     /// <summary>Converts a downloaded XML file into a translation database (also used by the tests on small samples).</summary>
     public static int Import(string xmlPath, BibleTranslation t, string dbPath)
     {
         List<ImportedVerse> verses;
-        using (var f = File.OpenRead(xmlPath)) verses = BibleImport.Read(f, t.Format).ToList();
+        using (var f = File.OpenRead(xmlPath)) verses = BibleImport.Read(f, t.Format, KeepNotes).ToList();
         if (verses.Count < 100) throw new BibleDownloadException($"The {t.Abbreviation} file had no readable verses.");
         BibleText.Create(dbPath, verses, new Dictionary<string, string>
         {

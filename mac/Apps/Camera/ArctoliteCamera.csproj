@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteCamera</AssemblyName><Product>Arctolite Camera</Product></PropertyGroup>
+  <ItemGroup>
+    <!-- Shared with Music: noticing that nobody can see the window. -->
+    <Compile Include="../Music/WindowSight.cs" Link="Shared/WindowSight.cs" />
+    <Compile Include="../Music/Native.cs" Link="Shared/MusicNative.cs" />
+    <!-- Shared with Photos: playing and trimming a video in the window, reading and writing pictures. -->
+    <Compile Include="../Photos/VideoView.cs;../Photos/Imaging.cs" LinkBase="Shared/Photos" />
+    <Compile Include="../Photos/Native.cs" Link="Shared/Photos/PhotosNative.cs" />
+    <Content Include="obj/native/libarctolitephotos.dylib" Link="libarctolitephotos.dylib" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="obj/native/libarctolitecamera.dylib" Link="libarctolitecamera.dylib" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- The app's own library: beside the program, where .NET looks by itself. -->
+  <Target Name="NativePart" BeforeTargets="AssignTargetPaths;CoreCompile"><Exec Command="Native/build.sh obj/native &amp;&amp; ../Photos/Native/build.sh obj/native" WorkingDirectory="$(MSBuildProjectDirectory)" /></Target>
+</Project>

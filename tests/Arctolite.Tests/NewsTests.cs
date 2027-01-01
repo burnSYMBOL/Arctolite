@@ -2,6 +2,37 @@ using Arctolite.Core.Apps.News;
 
 namespace Arctolite.Tests;
 
+public class FeedAddressTests
+{
+    [Theory]
+    [InlineData("@veritasium", "https://www.youtube.com/@veritasium")]
+    [InlineData("https://www.youtube.com/@veritasium/videos", "https://www.youtube.com/@veritasium")]
+    [InlineData("youtube.com/channel/UCabcdefghijklmnopqrstuv/about", "https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv")]
+    [InlineData("https://m.youtube.com/playlist?list=PL1234567890abc", "https://www.youtube.com/feeds/videos.xml?playlist_id=PL1234567890abc")]
+    [InlineData("@anna@social.example", "https://social.example/@anna.rss")]
+    [InlineData("https://old.reddit.com/r/space/top", "https://www.reddit.com/r/space/.rss")]
+    [InlineData("https://bsky.app/profile/a.example", "https://bsky.app/profile/a.example/rss")]
+    [InlineData("github.com/dotnet/runtime", "https://github.com/dotnet/runtime/releases.atom")]
+    [InlineData("theverge.com", "https://theverge.com")]
+    [InlineData("feed:https://a.example/x", "https://a.example/x")]
+    public void Known_places_become_feeds(string typed, string feed) { Assert.True(FeedAddresses.IsAddress(typed)); Assert.Equal(feed, FeedAddresses.Resolve(typed)); }
+
+    [Theory] [InlineData("space news")] [InlineData("gardening")] [InlineData("")] [InlineData("what is this.")]
+    public void Words_are_not_addresses(string typed) => Assert.False(FeedAddresses.IsAddress(typed));
+
+    [Fact]
+    public void YouTube_pages_and_words()
+    {
+        var page = new Uri("https://www.youtube.com/@x");
+        Assert.Equal("https://www.youtube.com/feeds/videos.xml?channel_id=UCabcdefghijklmnopqrstuv", FeedAddresses.InYouTubePage("{\"externalId\":\"UCabcdefghijklmnopqrstuv\"}", page));
+        Assert.Null(FeedAddresses.InYouTubePage("{\"externalId\":\"UCabcdefghijklmnopqrstuv\"}", new Uri("https://evil.example/")));
+        const string xml = "<feed xmlns:yt='http://www.youtube.com/xml/schemas/2015' xmlns:media='http://search.yahoo.com/mrss/' xmlns='http://www.w3.org/2005/Atom'><title>C</title><entry><id>yt:video:abc</id><title>V</title><link rel='alternate' href='https://www.youtube.com/watch?v=abc'/><published>2026-01-01T00:00:00+00:00</published><media:group><media:title>V</media:title><media:thumbnail url='https://i.ytimg.com/vi/abc/hq.jpg'/><media:description>One &lt;b&gt;\nTwo\n\nThree</media:description></media:group></entry></feed>";
+        var at = new Uri("https://www.youtube.com/feeds/videos.xml?channel_id=x"); var f = FeedParser.Parse(xml, at); FeedAddresses.AddVideoText(f, xml, at);
+        Assert.Equal("<p>One &lt;b&gt;<br>Two</p><p>Three</p>", Assert.Single(f.Items).Content);
+        Assert.Equal("abc", FeedAddresses.VideoId(f.Items[0].Link)); Assert.Null(FeedAddresses.VideoId("https://example.com/watch?v=abc"));
+    }
+}
+
 public class FeedParserTests
 {
     const string Rss2 = """
@@ -538,5 +569,20 @@ public class NewsCardSizeTests
         Assert.Equal(1, CardSizes.Steps(ref g, Math.Pow(1.25, 120 / 120.0)));
         g = 1;
         Assert.Equal(-1, CardSizes.Steps(ref g, Math.Pow(1.25, -120 / 120.0)));
+    }
+
+    /// <summary>The Mac's reader (careful): a story split over many boxes beside a sidebar stays whole; Windows' way is unchanged.</summary>
+    [Fact]
+    public void CarefulReaderKeepsSplitStoriesWhole()
+    {
+        string P(int i) => $"<div data-block='text'><div><p>Paragraph {i} of the story says something that is long enough to count, with a comma.</p></div></div>";
+        var page = "<body><div class='ContainerWithSidebarWrapper'><main><article><span class='visually-hidden'>Image source, </span><div><img src='/a.jpg'></div>" + string.Concat(Enumerable.Range(1, 9).Select(P)) + "</article></main><div class='sidebar'><p>Something else to read, which is long enough to be counted as a sentence too.</p></div></div></body>";
+        var r = Readability.Extract(page, new Uri("https://example.com/x"), careful: true);
+        Assert.NotNull(r);
+        for (int i = 1; i <= 9; i++) Assert.Contains($"Paragraph {i} ", r.Html);
+        Assert.Contains("https://example.com/a.jpg", r.Html);
+        Assert.DoesNotContain("Something else", r.Html);
+        Assert.DoesNotContain("Image source", r.Html);
+        Assert.Null(Readability.Extract(page, new Uri("https://example.com/x")));
     }
 }

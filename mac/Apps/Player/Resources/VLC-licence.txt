@@ -1,0 +1,18 @@
+Arctolite Player plays videos and music with VLC's engine.
+
+libVLC and libVLCcore 3.0.24, © the VideoLAN team and the VLC authors, under the GNU Lesser General Public License,
+version 2.1 or later (LGPL-2.1.txt). They and VLC's modules in the folder "plugins" are the ones from the official
+VLC 3.0.24 for Apple Silicon, unchanged apart from the code signature. Some modules contain libraries under the GNU
+General Public License, version 2 or later (GPL-2.txt), such as x264, FAAD2, libmad, libdvdnav, libdvdread and libpostproc;
+used together with them, the whole is under the GPL. Each library keeps its own licence and copyright.
+
+Source code: https://code.videolan.org/videolan/vlc (tag 3.0.24) and https://www.videolan.org/vlc/download-sources.html
+The libraries are separate files: you can replace them with your own build of the same version.
+
+"libarctolite_display_plugin.dylib" is Arctolite's own module (it shows VLC's frames and subtitles through macOS). It is
+built against VLC's module headers (LGPL 2.1 or later) and is itself under the LGPL 2.1 or later; its source is
+mac/Apps/Player/Display in Arctolite's source code.
+
+LibVLCSharp 3.10.2, © VideoLAN, under the LGPL 2.1 or later (https://code.videolan.org/videolan/LibVLCSharp).
+
+VLC and VideoLAN are trademarks of the VideoLAN association. Arctolite isn't affiliated with it.

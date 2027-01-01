@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteMusic</AssemblyName><Product>Arctolite Music</Product></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+    <!-- Lyrics, playlist files, queue arithmetic: the Windows app's own source, as it is (its tests cover it). -->
+    <Compile Include="../../../src/ArctoliteLaunch/UI/Apps/Music/MusicFormats.cs" Link="Shared/MusicFormats.cs" />
+  </ItemGroup>
+</Project>

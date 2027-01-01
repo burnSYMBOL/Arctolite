@@ -1,0 +1,10 @@
+<Project>
+  <!-- Off-screen checks of one app: the real window, driven and photographed without anything appearing on the Mac. -->
+  <PropertyGroup><OutputType>Exe</OutputType><AssemblyName>Shots</AssemblyName><RootNamespace>Arctolite.Checks</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <Compile Include="$(MSBuildThisFileDirectory)Drive.cs" Link="Drive.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)../Kit/Usings.cs" Link="Usings.cs" />
+  </ItemGroup>
+</Project>

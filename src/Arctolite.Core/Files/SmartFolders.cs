@@ -15,6 +15,10 @@ public sealed class SmartFolder
     /// <summary>Extensions without the dot ("pdf", "docx"); empty = any.</summary>
     public List<string> Extensions { get; set; } = new();
     public string NameContains { get; set; } = "";
+    /// <summary>Words that are in the file (the Mac app only, which asks Spotlight for them).</summary>
+    public string TextContains { get; set; } = "";
+    /// <summary>The name has every word of <see cref="NameContains"/>, wherever each stands, instead of the whole of it.</summary>
+    public bool AnyOrder { get; set; }
     public SmartDate Modified { get; set; } = SmartDate.Any;
     /// <summary>At least this many bytes (0 = no minimum).</summary>
     public long MinSize { get; set; }
@@ -74,7 +78,8 @@ public static class SmartFolders
     {
         if (c.IsFolder && !f.IncludeFolders) return false;
         var name = System.IO.Path.GetFileName(c.Path.TrimEnd('\\', '/'));
-        if (f.NameContains.Length > 0 && !name.Contains(f.NameContains.Trim(), StringComparison.CurrentCultureIgnoreCase)) return false;
+        if (f.AnyOrder && f.NameContains.Length > 0) { if (!f.NameContains.Split(' ', StringSplitOptions.RemoveEmptyEntries).All(w => System.Globalization.CultureInfo.InvariantCulture.CompareInfo.IndexOf(name, w, System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0)) return false; }
+        else if (f.NameContains.Length > 0 && !name.Contains(f.NameContains.Trim(), StringComparison.CurrentCultureIgnoreCase)) return false;
         if (!c.IsFolder)
         {
             if (f.Kinds.Count > 0 && !f.Kinds.Contains(StorageScanner.KindOf(name))) return false;
@@ -167,6 +172,7 @@ public static class SmartFolders
         if (f.Kinds.Count > 0) parts.Add(string.Join(", ", f.Kinds.Select(k => k.ToString().ToLowerInvariant())));
         if (f.Extensions.Count > 0) parts.Add(string.Join(", ", f.Extensions.Select(e => e.Trim().TrimStart('.').ToUpperInvariant())));
         if (f.NameContains.Length > 0) parts.Add($"name has “{f.NameContains}”");
+        if (f.TextContains.Length > 0) parts.Add($"“{f.TextContains}” in the text");
         if (f.Modified != SmartDate.Any) parts.Add(f.Modified switch { SmartDate.Today => "today", SmartDate.ThisWeek => "this week", SmartDate.ThisMonth => "this month", SmartDate.ThisYear => "this year", _ => "last 30 days" });
         if (f.MinSize > 0) parts.Add("over " + Size(f.MinSize));
         if (f.MaxSize > 0) parts.Add("under " + Size(f.MaxSize));

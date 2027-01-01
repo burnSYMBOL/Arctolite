@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteReminders</AssemblyName><Product>Arctolite Reminders</Product></PropertyGroup>
+</Project>

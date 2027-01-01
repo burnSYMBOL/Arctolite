@@ -154,6 +154,18 @@ public sealed class AIStore : IAIStore, IDisposable
         }
     }
 
+    public bool DeleteLastExchange(long conversationId)
+    {
+        var m = Messages(conversationId); int at = m.Count - 1; while (at >= 0 && m[at].Role != "user") at--; if (at < 0) return false;
+        for (int i = m.Count - 1; i >= at; i--) DeleteMessage(m[i].Id); return true;
+    }
+
+    public bool DeleteExchange(long conversationId, int fromEnd)
+    {
+        var m = Messages(conversationId); var asked = Enumerable.Range(0, m.Count).Where(i => m[i].Role == "user").ToList(); if (fromEnd < 1 || fromEnd > asked.Count) return false;
+        int at = asked[^fromEnd], end = fromEnd == 1 ? m.Count : asked[^(fromEnd - 1)]; for (int i = end - 1; i >= at; i--) DeleteMessage(m[i].Id); return true;
+    }
+
     public void DeleteMessage(long messageId)
     {
         lock (_gate) { using var c = Cmd("DELETE FROM messages WHERE id=$id", ("$id", messageId)); c.ExecuteNonQuery(); }

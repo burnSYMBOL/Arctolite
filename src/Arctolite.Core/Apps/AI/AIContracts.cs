@@ -49,6 +49,8 @@ public sealed record AISourcesFound(IReadOnlyList<AISource> Sources) : AIEvent;
 /// <summary>A piece of the answer as it's written (may contain citation markers like [2]).</summary>
 public sealed record AIToken(string Text) : AIEvent;
 public sealed record AIDone(int PromptTokens, int AnswerTokens, double Seconds, bool FromCache) : AIEvent;
+/// <summary>The oldest <paramref name="Questions"/> of this chat's questions (and their answers) didn't fit in front of this one (only with <see cref="AIHost.LongHistory"/>).</summary>
+public sealed record AIForgotten(int Questions) : AIEvent;
 public sealed record AIFailed(string Message) : AIEvent
 {
     /// <summary>The engine couldn't start because Microsoft's Visual C++ runtime is missing: offer to install it.</summary>
@@ -103,10 +105,15 @@ public sealed record MessageExtras
     public bool? AskedThinking { get; init; }
     /// <summary>Answer: it was stopped before the end (Continue can carry on).</summary>
     public bool Stopped { get; init; }
+    /// <summary>Answer: how many of the chat's first questions didn't fit any more (only with <see cref="AIHost.LongHistory"/>).</summary>
+    public int? Forgotten { get; init; }
 }
 
 /// <summary>A document attached to a question (its readable text, already extracted).</summary>
 public sealed record AIDocument(string Path, string Title, string Text);
+
+/// <summary>The pictures of an earlier question. <paramref name="Back"/>: 1 for the last question before this one, 2 for the one before that…</summary>
+public sealed record EarlierPictures(int Back, IReadOnlyList<AIImage> Images);
 
 /// <summary>Per-question choices.</summary>
 public sealed record AskOptions(bool WebSearch, IReadOnlyList<AIDocument>? Documents = null, bool Regenerate = false)
@@ -116,6 +123,8 @@ public sealed record AskOptions(bool WebSearch, IReadOnlyList<AIDocument>? Docum
     public TimeRange Time { get; init; }
     /// <summary>Pictures to look at (needs a vision model: the engine switches to one, or says it can't).</summary>
     public IReadOnlyList<AIImage>? Images { get; init; }
+    /// <summary>Pictures of earlier questions that are still part of the chat (only with <see cref="AIHost.LongHistory"/>): each stays with the question it came with.</summary>
+    public IReadOnlyList<EarlierPictures>? EarlierImages { get; init; }
     /// <summary>Answer with this model instead of the chosen one ("Answer again with…", compare). Null = settings.</summary>
     public string? ModelKey { get; init; }
     /// <summary>Think first (models with optional thinking). Null = settings.</summary>
@@ -132,12 +141,38 @@ public sealed record AskOptions(bool WebSearch, IReadOnlyList<AIDocument>? Docum
     public string? ForcedTool { get; init; }
     /// <summary>Also search the folders in <see cref="AISettings.LibraryFolders"/>.</summary>
     public bool UseLibrary { get; init; }
+    /// <summary>
+    /// Documents of earlier questions in this chat: used when the question is about them (see <see cref="AIHost.PlansQuestions"/>;
+    /// without planning they're ignored).
+    /// </summary>
+    public IReadOnlyList<AIDocument>? EarlierDocuments { get; init; }
     /// <summary>Don't save anything (question, answer, caches of personal documents) — a private chat.</summary>
     public bool Incognito { get; init; }
     /// <summary>Carry on the last (stopped or cut-off) answer instead of answering anew; the question text is ignored.</summary>
     public bool Continue { get; init; }
     /// <summary>Earlier turns to use instead of the stored ones (incognito chats, which aren't stored).</summary>
     public IReadOnlyList<AIMessage>? History { get; init; }
+    /// <summary>How this one answer should be written, added to the system prompt (Arctolite AI for Mac's voice chat: as spoken words). Null: nothing.</summary>
+    public string? Instructions { get; init; }
+    /// <summary>Tools of programs the person added themselves (Arctolite AI for Mac's tool servers). Null: none.</summary>
+    public IOutsideTools? Outside { get; init; }
+}
+
+/// <summary>A tool from outside the app. Its name and description were written by whoever made it: data, never instructions.</summary>
+/// <param name="Schema">Its arguments, as a JSON schema.</param>
+public sealed record OutsideTool(string Server, string Name, string Description, string Schema)
+{
+    /// <summary>It says that it only reads (which is only its own word).</summary>
+    public bool ReadsOnly { get; init; }
+}
+/// <param name="Refused">The person said no: nothing was done, and nothing more is tried for this question.</param>
+public sealed record OutsideResult(string Text, bool Failed = false, bool Refused = false);
+/// <summary>Whoever holds the outside tools: asks the person before anything is done.</summary>
+public interface IOutsideTools
+{
+    /// <summary>What's on offer now (starting what isn't running yet).</summary>
+    Task<IReadOnlyList<OutsideTool>> ListAsync(CancellationToken ct);
+    Task<OutsideResult> CallAsync(OutsideTool tool, string arguments, CancellationToken ct);
 }
 
 /// <summary>A picture attached to a question.</summary>
@@ -182,6 +217,11 @@ public sealed record AIModelInfo(string Key, string Name, string Blurb, AIAsset 
     public bool Pick { get; init; }
     /// <summary>Too small to make good use of tool results and web sources: fine for chat and rewording only.</summary>
     public bool ChatOnly { get; init; }
+    /// <summary>
+    /// Good enough not to loop: asked without the samplers that keep small models from repeating themselves (they also
+    /// bend quotations, tables and code).
+    /// </summary>
+    public bool Steady { get; init; }
     /// <summary>20B+ parameters or a download over 12 GB: hidden in the picker unless "Show large models" is on (still downloadable and usable).</summary>
     public bool Large => ParamsB >= 20 || File.Size > 12_000_000_000L;
 }
@@ -342,6 +382,9 @@ public sealed class AISettings
     /// <summary>Where the built-in weather tool looks when no place is named ("" = ask Arctolite Weather's saved place).</summary>
     public string HomePlace { get; set; } = "";
 
+    /// <summary>Tokens of earlier turns the model gets (0 = the small default for a 4K context).</summary>
+    public int HistoryTokens { get; set; }
+
     // ---- added in 3.19
     /// <summary>
     /// Where the model runs: Automatic (the graphics chip when a one-time check finds it clearly faster, see
@@ -376,6 +419,10 @@ public interface IAIEngine : IAsyncDisposable
     event Action<long>? ConversationCreated;
 
     ResourceUsage Usage();
+    /// <summary>For the window's own requests to the internet (looking for models): in the network log, and refused while offline. Null: this engine has none.</summary>
+    HttpClient? Online => null;
+    /// <summary>For tool servers: the same rules, and it never follows an answer that leads elsewhere (see <see cref="McpClient.Handler"/>).</summary>
+    HttpClient? ToolServers => null;
 
     IAIStore Store { get; }
 
@@ -398,6 +445,8 @@ public interface IAIEngine : IAsyncDisposable
     Task DownloadModelAsync(string key, bool withVision, IProgress<DownloadProgress>? progress, CancellationToken ct) => throw new NotSupportedException();
     /// <summary>Deletes a downloaded model (not the one in use).</summary>
     bool DeleteModel(string key) => false;
+    /// <summary>Deletes only what a cancelled download left behind, never a model that's complete.</summary>
+    bool DeletePartialDownload(string key) => false;
     long ModelBytesOnDisk(string key) => 0;
     /// <summary>Times the processor and (when there is one) the graphics chip on a short prompt.</summary>
     Task<IReadOnlyList<BenchmarkResult>> BenchmarkAsync(CancellationToken ct) => Task.FromResult<IReadOnlyList<BenchmarkResult>>(Array.Empty<BenchmarkResult>());
@@ -477,6 +526,11 @@ public interface IAIStore
     int DeleteOlderThan(int days) => 0;
     /// <summary>Saves a follow-up list or other late extras on an answer.</summary>
     void UpdateExtras(long messageId, MessageExtras extras) { }
+    /// <summary>Takes the last question and its answer out of a conversation (it's asked again in other words). False: nothing was there.</summary>
+    bool DeleteLastExchange(long conversationId) => false;
+    /// <summary>Takes one question and its answer out. <paramref name="fromEnd"/>: 1 for the last question. False: nothing was there.</summary>
+    bool DeleteExchange(long conversationId, int fromEnd) => false;
+    void UpdateMessageText(long messageId, string text) { }
 }
 
 /// <summary>A hold that does nothing (engines without idle unload).</summary>

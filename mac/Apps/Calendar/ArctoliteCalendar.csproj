@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteCalendar</AssemblyName><Product>Arctolite Calendar</Product></PropertyGroup>
+  <!-- The Moon's drawing and the place are Almanac's own. -->
+  <ItemGroup><Compile Include="../Almanac/MoonDisc.cs;../Almanac/AlmanacApp.cs;../Almanac/PlaceList.cs" /><EmbeddedResource Include="../../../assets/moon/*.jpg" LogicalName="Moon.%(Filename)%(Extension)" /></ItemGroup>
+</Project>

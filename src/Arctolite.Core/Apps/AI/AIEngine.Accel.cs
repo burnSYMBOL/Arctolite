@@ -35,6 +35,7 @@ public sealed partial class AIEngine
     /// <summary>Whether the model runs on the graphics chip with these settings (Automatic: the remembered decision).</summary>
     bool WantsGpu(AISettings s)
     {
+        if (AIHost.BundledRuntime is not null) return true; // Metal, always
         if (s.Processor != AIProcessor.Automatic) return s.Processor == AIProcessor.GraphicsChip;
         bool any;
         lock (_accelLock) any = (_accelState ??= AccelState.Load(AccelPath)).Models.Any(m => m.UseGpu);
@@ -286,6 +287,7 @@ public sealed partial class AIEngine
     {
         if (PromptPrefix.FixedPart(messages, now) is not { } fixedSystem) return;
         _lastFixedSystem = fixedSystem;
+        if (AIHost.LongHistory && messages.Count > 2) return; // the server still holds this chat: putting the bare start back would only throw that away
         if (!_server.IsRunning || _server.Options is not { SlotSavePath: not null } o) return; // plain cache_prompt reuse only
         try { await PrefixAsync(o, fixedSystem, thinking, verify: false, ct).ConfigureAwait(false); }
         catch (OperationCanceledException) { throw; }

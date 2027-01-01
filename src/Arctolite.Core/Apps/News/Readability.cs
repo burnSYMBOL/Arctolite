@@ -18,18 +18,33 @@ public static partial class Readability
     [GeneratedRegex(@"article|body|content|entry|hentry|h-entry|main|page|pagination|post|text|blog|story|prose|markdown", RegexOptions.IgnoreCase)] private static partial Regex Positive();
     [GeneratedRegex(@"hidden|banner|combx|comment|com-|contact|foot|footer|footnote|masthead|media|meta|outbrain|promo|related|scroll|share|shoutbox|sidebar|skyscraper|sponsor|shopping|tags|tool|widget|nav|menu|social|newsletter|subscribe|cookie|popup|modal|advert|\bad\b|ads\b", RegexOptions.IgnoreCase)] private static partial Regex Negative();
 
+    [GeneratedRegex(@"visually-?hidden|sr-only|screen-reader", RegexOptions.IgnoreCase)] private static partial Regex ScreenReaders();
+
     static readonly HashSet<string> Junk = new(StringComparer.Ordinal)
     {
         "script", "style", "noscript", "nav", "footer", "aside", "form", "iframe", "button", "input", "select", "textarea", "svg", "template", "dialog",
     };
 
     /// <summary>The readable part of a page, or null when nothing article-like was found.</summary>
-    public static ReadablePage? Extract(string html, Uri? pageUri)
+    /// <param name="careful">
+    /// The Mac's reader: finds the article by where most of the page's sentences are, so that stories split over several
+    /// boxes stay whole, keeps boxes that hold only a picture, and leaves out text meant for screen readers only. False: as on Windows.
+    /// </param>
+    public static ReadablePage? Extract(string html, Uri? pageUri, bool careful = false)
     {
         var root = HtmlDom.Parse(html);
         var meta = ReadMeta(root, pageUri);
         var body = root.Elements("body").FirstOrDefault() ?? root;
-        Prune(body);
+        Prune(body, careful);
+        var options = new SanitizeOptions { BaseUri = pageUri };
+        if (careful && Densest(body) is { } dense)
+        {
+            CleanConditionally(dense, true);
+            int count = dense.InnerText().Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+            var html1 = new StringBuilder();
+            HtmlSanitizer.Write(dense, html1, options);
+            if (count >= 60) return new ReadablePage(meta.Title, html1.ToString(), meta.Byline, meta.Image, count);
+        }
 
         var scores = new Dictionary<HtmlNode, double>();
         foreach (var p in body.Descendants().Where(n => n.Tag is "p" or "pre" or "td" or "blockquote" or "li").ToList())
@@ -70,18 +85,37 @@ public static partial class Readability
             parts = bp.Children.Where(parts.Contains).ToList(); // keep document order
         }
 
-        var options = new SanitizeOptions { BaseUri = pageUri };
         var sb = new StringBuilder();
         int words = 0;
         foreach (var part in parts)
         {
-            CleanConditionally(part);
+            CleanConditionally(part, careful);
             words += part.InnerText().Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
             if (part.Tag is "p" or "pre" or "blockquote" or "ul" or "ol" or "figure" or "table") HtmlSanitizer.Write(Wrap(part), sb, options);
             else HtmlSanitizer.Write(part, sb, options);
         }
         if (words < 60) return null;
         return new ReadablePage(meta.Title, sb.ToString(), meta.Byline, meta.Image, words);
+    }
+
+    /// <summary>
+    /// The smallest box with (nearly) all of the page's sentences: starting from the page, or its main article, it goes
+    /// into a child for as long as one child holds most of them.
+    /// </summary>
+    static HtmlNode? Densest(HtmlNode body)
+    {
+        var words = new Dictionary<HtmlNode, int>();
+        foreach (var p in body.Descendants().Where(n => n.Tag is "p" or "pre" or "blockquote" or "li"))
+        {
+            int length = p.InnerText().Length;
+            if (length < 60 || LinkDensity(p) > 0.5) continue;
+            for (var a = p; a is not null; a = a.Parent) words[a] = words.GetValueOrDefault(a) + length;
+        }
+        if (!words.TryGetValue(body, out int all)) return null;
+        var at = body.Descendants().Where(n => n.Tag == "article" && words.GetValueOrDefault(n) > all * 0.4).MaxBy(n => words[n])
+            ?? body.Descendants().Where(n => n.Tag == "main" && words.GetValueOrDefault(n) > all * 0.4).MaxBy(n => words[n]) ?? body;
+        while (at.Children.Where(words.ContainsKey).MaxBy(c => words[c]) is { } child && child.Tag is not ("p" or "pre" or "blockquote" or "li") && words[child] > words[at] * 0.8) at = child;
+        return at;
     }
 
     static HtmlNode Wrap(HtmlNode n) { var w = new HtmlNode("#root"); w.Children.Add(n); return w; }
@@ -119,7 +153,7 @@ public static partial class Readability
     }
 
     /// <summary>Drops scripts, navigation, hidden bits and obvious sidebars/comment blocks.</summary>
-    static void Prune(HtmlNode n)
+    static void Prune(HtmlNode n, bool careful = false)
     {
         for (int i = n.Children.Count - 1; i >= 0; i--)
         {
@@ -128,17 +162,23 @@ public static partial class Readability
             var cls = (c.Attr("class") ?? "") + " " + (c.Attr("id") ?? "") + " " + (c.Attr("role") ?? "");
             bool hidden = c.Attrs.ContainsKey("hidden") || (c.Attr("style") ?? "").Replace(" ", "").Contains("display:none", StringComparison.OrdinalIgnoreCase) || c.Attr("aria-hidden") == "true";
             bool sidebar = c.Tag is "div" or "section" or "ul" or "header" && cls.Trim().Length > 0 && Negative().IsMatch(cls) && !Positive().IsMatch(cls);
+            if (careful)
+            {
+                // A page's outer box may be named after its sidebar, and picture boxes are often called "media".
+                if (sidebar) sidebar = Negative().Matches(cls).Any(m => !m.Value.Equals("media", StringComparison.OrdinalIgnoreCase)) && !c.Elements("article").Concat(c.Elements("main")).Any();
+                hidden |= c.Tag is "span" or "div" or "p" && ScreenReaders().IsMatch(cls);
+            }
             if (Junk.Contains(c.Tag) || hidden || sidebar || c.Attr("role") is "navigation" or "complementary" or "banner" or "contentinfo")
             {
                 n.Children.RemoveAt(i);
                 continue;
             }
-            Prune(c);
+            Prune(c, careful);
         }
     }
 
     /// <summary>Inside the chosen article: drops link lists and short blocks that are mostly links (share bars, "read more").</summary>
-    static void CleanConditionally(HtmlNode n)
+    static void CleanConditionally(HtmlNode n, bool keepPictures)
     {
         for (int i = n.Children.Count - 1; i >= 0; i--)
         {
@@ -149,13 +189,14 @@ public static partial class Readability
                 var text = c.InnerText();
                 int imgs = c.Elements("img").Count();
                 double ld = LinkDensity(c);
+                if (keepPictures && imgs > 0 && text.Length < 25 && Initial(c) >= 0) continue;
                 if ((text.Length < 25 && imgs == 0) || (ld > 0.5 && text.Length < 400) || (ld > 0.33 && Initial(c) < 0))
                 {
                     n.Children.RemoveAt(i);
                     continue;
                 }
             }
-            CleanConditionally(c);
+            CleanConditionally(c, keepPictures);
         }
     }
 

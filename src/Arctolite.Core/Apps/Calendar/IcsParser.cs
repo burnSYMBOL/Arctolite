@@ -31,6 +31,8 @@ public sealed class IcsCalendar
     public List<IcsTodo> Todos { get; } = new();
     /// <summary>Lines that couldn't be understood (the rest of the file is still read).</summary>
     public int Skipped { get; set; }
+    /// <summary>What the file is for: REQUEST (an invitation), CANCEL, REPLY… ("" when it doesn't say).</summary>
+    public string Method { get; set; } = "";
 }
 
 /// <summary>
@@ -85,6 +87,7 @@ public static class IcsParser
 
         foreach (var vcal in root.Children.Where(c => c.Name == "VCALENDAR").DefaultIfEmpty(root))
         {
+            if (cal.Method.Length == 0) cal.Method = vcal.Get("METHOD")?.Value.Trim().ToUpperInvariant() ?? "";
             cal.Name ??= Text(vcal.Get("X-WR-CALNAME")?.Value ?? vcal.Get("NAME")?.Value);
             cal.Color ??= NormalizeColor(vcal.Get("X-APPLE-CALENDAR-COLOR")?.Value ?? vcal.Get("COLOR")?.Value);
             var zones = new Dictionary<string, TimeZoneInfo>(StringComparer.OrdinalIgnoreCase);
@@ -159,6 +162,14 @@ public static class IcsParser
             Tentative = string.Equals(ve.Get("STATUS")?.Value?.Trim(), "TENTATIVE", StringComparison.OrdinalIgnoreCase),
         };
         if (string.IsNullOrWhiteSpace(ev.Url)) ev.Url = null;
+        if (ve.Get("X-APPLE-TRAVEL-DURATION") is { } way && IcsDate.TryParseDuration(way.Value, out var trip) && trip.TotalMinutes is >= 1 and <= 2880) ev.Travel = (int)Math.Round(trip.TotalMinutes);
+        if (int.TryParse(ve.Get("SEQUENCE")?.Value?.Trim(), out int seq) && seq > 0) ev.Sequence = seq;
+        if (ve.Get("ORGANIZER") is { } org) { ev.OrganizerEmail = Address(org.Value); ev.Organizer = PersonName(org) ?? ev.OrganizerEmail; }
+        foreach (var a in ve.All("ATTENDEE").Take(500))
+        {
+            var mail = Address(a.Value); var name = PersonName(a) ?? mail; if (name is null || a.Param("CUTYPE")?.ToUpperInvariant() is "ROOM" or "RESOURCE") continue;
+            (ev.Invitees ??= new()).Add(new Invitee { Name = name, Email = mail, Optional = a.Param("ROLE")?.ToUpperInvariant() == "OPT-PARTICIPANT", Status = a.Param("PARTSTAT")?.ToUpperInvariant() switch { "ACCEPTED" => "accepted", "DECLINED" => "declined", "TENTATIVE" => "tentative", _ => "" } });
+        }
         if (ve.Get("DTEND") is { } dtEnd && ReadTime(dtEnd, zone, defaultZone, out var end, out _, out var endTz))
             ev.End = allDay ? end.Date : TimeZoneMap.Convert(end, endTz, tz ?? endTz ?? TimeZoneInfo.Local);
         else if (ve.Get("DURATION") is { } dur && IcsDate.TryParseDuration(dur.Value, out var span))
@@ -192,6 +203,10 @@ public static class IcsParser
         }
         return ev;
     }
+
+    /// <summary>"mailto:sam@example.com" as an address; null when it isn't one.</summary>
+    static string? Address(string? v) { v = v?.Trim() ?? ""; if (v.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)) v = v[7..]; return v.Contains('@') && !v.Contains(' ') ? v : null; }
+    static string? PersonName(Prop p) => p.Param("CN")?.Trim().Trim('"') is { Length: > 0 } n ? n : null;
 
     static IcsTodo? ReadTodo(Comp vt, Func<string?, TimeZoneInfo?> zone, TimeZoneInfo? defaultZone, TimeZoneInfo local)
     {

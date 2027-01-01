@@ -76,6 +76,12 @@ public static partial class HtmlDom
         "menu", "nav", "ol", "p", "pre", "section", "summary", "table", "tbody", "td", "tfoot", "th", "thead", "tr", "ul",
     };
 
+    /// <summary>
+    /// How deep elements may be nested; deeper ones become siblings (browsers do the same at 512). Without a limit,
+    /// hostile HTML with thousands of nested tags could overflow the stack of whoever walks the tree. The Mac's News sets it.
+    /// </summary>
+    public static int MaxDepth { get; set; } = int.MaxValue;
+
     /// <summary>Block-level elements (a paragraph ends before them).</summary>
     public static bool IsBlock(string tag) => Blocks.Contains(tag);
 
@@ -182,7 +188,7 @@ public static partial class HtmlDom
                     pos = close < 0 ? html.Length : close + 1;
                     continue;
                 }
-                if (!Void.Contains(tag) && m.Groups[3].Value != "/") open.Add(node);
+                if (!Void.Contains(tag) && m.Groups[3].Value != "/" && open.Count < MaxDepth) open.Add(node);
                 continue;
             }
             // A lone "<" that isn't a tag.

@@ -44,6 +44,9 @@ public static class StorageScanner
 {
     static readonly Dictionary<string, FileKind> Kinds = Build();
 
+    /// <summary>The endings of a kind (".pdf").</summary>
+    public static IEnumerable<string> ExtensionsOf(FileKind kind) => Kinds.Where(k => k.Value == kind).Select(k => k.Key);
+
     static Dictionary<string, FileKind> Build()
     {
         var d = new Dictionary<string, FileKind>(StringComparer.OrdinalIgnoreCase);

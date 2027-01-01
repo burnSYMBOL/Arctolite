@@ -565,7 +565,8 @@ public sealed class PhotosSettings
     public int Look { get; set; } = SettingsSanitizer.LookAuto;
 }
 
-public enum FilesView { Tiles, List, Columns }
+/// <remarks>Gallery is the Mac app's.</remarks>
+public enum FilesView { Tiles, List, Columns, Gallery }
 public enum FilesSort { Name, Date, Size, Type }
 
 /// <summary>Arctolite Files, the touch-first file manager.</summary>

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Checks.props" />
+  <ItemGroup><ProjectReference Include="../../Apps/Calculator/ArctoliteCalculator.csproj" /></ItemGroup>
+</Project>

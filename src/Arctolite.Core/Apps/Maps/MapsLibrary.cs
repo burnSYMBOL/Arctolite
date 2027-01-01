@@ -46,6 +46,8 @@ public sealed class PlaceList
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
     public string Name { get; set; } = "";
+    /// <summary>What the list is about (Mac 1.2; empty elsewhere).</summary>
+    public string Note { get; set; } = "";
     public DateTime Created { get; set; } = DateTime.UtcNow;
 }
 
@@ -216,6 +218,7 @@ public sealed class MapsLibrary
         {
             if (string.IsNullOrWhiteSpace(l.Id) || !listIds.Add(l.Id)) { l.Id = Guid.NewGuid().ToString("N"); listIds.Add(l.Id); }
             if (string.IsNullOrWhiteSpace(l.Name)) l.Name = "List";
+            l.Note ??= "";
         }
         Places.RemoveAll(p => p is null || p.Query.Trim().Length == 0 && !p.HasPoint);
         foreach (var p in Places)

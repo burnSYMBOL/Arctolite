@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Arctolite.Core.Persistence;
 
 namespace Arctolite.Core.Apps.Photos;
@@ -7,9 +8,9 @@ namespace Arctolite.Core.Apps.Photos;
 public readonly record struct CropRect(double X, double Y, double W, double H)
 {
     public static readonly CropRect Full = new(0, 0, 1, 1);
-    [System.Text.Json.Serialization.JsonIgnore] public double Right => X + W;
-    [System.Text.Json.Serialization.JsonIgnore] public double Bottom => Y + H;
-    [System.Text.Json.Serialization.JsonIgnore] public bool IsFull => Math.Abs(X) < 1e-6 && Math.Abs(Y) < 1e-6 && Math.Abs(W - 1) < 1e-6 && Math.Abs(H - 1) < 1e-6;
+    [JsonIgnore] public double Right => X + W;
+    [JsonIgnore] public double Bottom => Y + H;
+    [JsonIgnore] public bool IsFull => Math.Abs(X) < 1e-6 && Math.Abs(Y) < 1e-6 && Math.Abs(W - 1) < 1e-6 && Math.Abs(H - 1) < 1e-6;
 }
 
 /// <summary>
@@ -43,16 +44,57 @@ public sealed record EditRecipe
     public double Warmth { get; init; }
     public double Tint { get; init; }
 
+    // ───────── since Arctolite for Mac 1.2 (written only when used, so older versions read the file as before) ─────────
+
+    /// <summary>A ready-made look (<see cref="PhotoLook.Filters"/>); null: none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Filter { get; init; }
+    /// <summary>How much less than the whole filter: 0 (all of it) … 100 (nothing).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double FilterLess { get; init; }
+    /// <summary>−100…100: above 0 dark parts go to black, below 0 black turns grey.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double BlackPoint { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double WhitePoint { get; init; }
+    /// <summary>Curves as "x,y;x,y…" (0–255), for all colours together and for each. Null: straight.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Curve { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? CurveRed { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? CurveGreen { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? CurveBlue { get; init; }
+    /// <summary>0…100.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Sharpen { get; init; }
+    /// <summary>−100…100: the contrast of larger parts.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Definition { get; init; }
+    /// <summary>0…100.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Noise { get; init; }
+    /// <summary>−100…100: above 0 the corners get darker.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double Vignette { get; init; }
+    /// <summary>Repaired places: "x,y,r,dx,dy;…": middle (0–1 of width and height), radius and where the good part is taken from (in parts of the longer side), on the original.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Spots { get; init; }
+    /// <summary>Red eyes: "x,y,r;…".</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? RedEyes { get; init; }
+    /// <summary>Straightens lines that run together (−100…100), along the original's own width and height.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double PerspectiveX { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public double PerspectiveY { get; init; }
+    /// <summary>What was drawn and written on it (<see cref="PhotoDrawing"/>); on top of everything, in its own colours.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] public string? Drawing { get; init; }
+
     public static readonly EditRecipe None = new();
 
-    [System.Text.Json.Serialization.JsonIgnore] public int Turns => ((QuarterTurns % 4) + 4) % 4;
-    [System.Text.Json.Serialization.JsonIgnore] public bool HasGeometry => Turns != 0 || FlipH || Math.Abs(Straighten) > 0.01 || !Crop.IsFull;
-    [System.Text.Json.Serialization.JsonIgnore] public bool HasColour => Math.Abs(Exposure) > 0.001 || new[] { Brightness, Contrast, Highlights, Shadows, Saturation, Vibrance, Warmth, Tint }.Any(v => Math.Abs(v) > 0.01);
-    [System.Text.Json.Serialization.JsonIgnore] public bool IsIdentity => !HasGeometry && !HasColour;
+    [JsonIgnore] public int Turns => ((QuarterTurns % 4) + 4) % 4;
+    [JsonIgnore] public bool HasGeometry => Turns != 0 || FlipH || Math.Abs(Straighten) > 0.01 || !Crop.IsFull;
+    [JsonIgnore] public bool HasColour => Math.Abs(Exposure) > 0.001 || new[] { Brightness, Contrast, Highlights, Shadows, Saturation, Vibrance, Warmth, Tint }.Any(v => Math.Abs(v) > 0.01);
+    [JsonIgnore] public bool HasLook => Filter is not null && FilterLess < 100 || Curve is not null || CurveRed is not null || CurveGreen is not null || CurveBlue is not null || new[] { BlackPoint, WhitePoint, Sharpen, Definition, Noise, Vignette }.Any(v => Math.Abs(v) > 0.01);
+    /// <summary>Something is changed on the original itself, before turning and cropping.</summary>
+    [JsonIgnore] public bool HasRepairs => Spots is not null || RedEyes is not null || HasPerspective;
+    [JsonIgnore] public bool HasPerspective => Math.Abs(PerspectiveX) > 0.01 || Math.Abs(PerspectiveY) > 0.01;
+    [JsonIgnore] public bool IsIdentity => !HasGeometry && !HasColour && !HasLook && !HasRepairs && Drawing is null;
 
     /// <summary>Only the light and colour sliders (geometry reset).</summary>
-    [System.Text.Json.Serialization.JsonIgnore] public EditRecipe ColourOnly => None with { Exposure = Exposure, Brightness = Brightness, Contrast = Contrast, Highlights = Highlights, Shadows = Shadows, Saturation = Saturation, Vibrance = Vibrance, Warmth = Warmth, Tint = Tint };
-    [System.Text.Json.Serialization.JsonIgnore] public EditRecipe GeometryOnly => None with { QuarterTurns = QuarterTurns, FlipH = FlipH, Straighten = Straighten, Crop = Crop, Aspect = Aspect };
+    [JsonIgnore] public EditRecipe ColourOnly => None with { Exposure = Exposure, Brightness = Brightness, Contrast = Contrast, Highlights = Highlights, Shadows = Shadows, Saturation = Saturation, Vibrance = Vibrance, Warmth = Warmth, Tint = Tint };
+    [JsonIgnore] public EditRecipe GeometryOnly => None with { QuarterTurns = QuarterTurns, FlipH = FlipH, Straighten = Straighten, Crop = Crop, Aspect = Aspect };
+
+    /// <summary>What "Paste edits" takes along: light, colour, filter and detail, but nothing that belongs to one picture (crop, turns, repairs, drawings).</summary>
+    [JsonIgnore] public EditRecipe Style => this with { QuarterTurns = 0, FlipH = false, Straighten = 0, Crop = CropRect.Full, Aspect = CropAspect.Free, Spots = null, RedEyes = null, PerspectiveX = 0, PerspectiveY = 0, Drawing = null };
+    /// <summary>Another picture's <see cref="Style"/> on this one's crop, turns and repairs.</summary>
+    public EditRecipe WithStyle(EditRecipe other) => other.Style with { QuarterTurns = QuarterTurns, FlipH = FlipH, Straighten = Straighten, Crop = Crop, Aspect = Aspect, Spots = Spots, RedEyes = RedEyes, PerspectiveX = PerspectiveX, PerspectiveY = PerspectiveY, Drawing = Drawing };
 
     /// <summary>The picture's size after the quarter turns.</summary>
     public (int w, int h) TurnedSize(int w, int h) => Turns % 2 == 1 ? (h, w) : (w, h);
@@ -123,6 +165,10 @@ public sealed record EditRecipe
             Exposure = S(Exposure, -2, 2), Brightness = S(Brightness, -100, 100), Contrast = S(Contrast, -100, 100),
             Highlights = S(Highlights, -100, 100), Shadows = S(Shadows, -100, 100), Saturation = S(Saturation, -100, 100),
             Vibrance = S(Vibrance, -100, 100), Warmth = S(Warmth, -100, 100), Tint = S(Tint, -100, 100),
+            Filter = PhotoLook.Find(Filter)?.Key, FilterLess = S(FilterLess, 0, 100), BlackPoint = S(BlackPoint, -100, 100), WhitePoint = S(WhitePoint, -100, 100),
+            Curve = ToneCurves.Clean(Curve), CurveRed = ToneCurves.Clean(CurveRed), CurveGreen = ToneCurves.Clean(CurveGreen), CurveBlue = ToneCurves.Clean(CurveBlue),
+            Sharpen = S(Sharpen, 0, 100), Definition = S(Definition, -100, 100), Noise = S(Noise, 0, 100), Vignette = S(Vignette, -100, 100),
+            Spots = PhotoRepair.Clean(Spots, 5), RedEyes = PhotoRepair.Clean(RedEyes, 3), PerspectiveX = S(PerspectiveX, -100, 100), PerspectiveY = S(PerspectiveY, -100, 100), Drawing = PhotoDrawing.Clean(Drawing),
         };
     }
 }

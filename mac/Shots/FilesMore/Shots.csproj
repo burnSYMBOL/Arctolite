@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Checks.props" />
+  <!-- What Files 1.2 added: the Trash, columns' menus, looking into files, filters, servers, gallery, tags, quick actions, passwords, syncing, the queue. -->
+  <ItemGroup><ProjectReference Include="../../Apps/Files/ArctoliteFiles.csproj" /></ItemGroup>
+</Project>

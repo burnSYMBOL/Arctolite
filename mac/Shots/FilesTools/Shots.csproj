@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Checks.props" />
+  <!-- The second half of Shots/Files: panes, tabs, tools, many files, looks. -->
+  <PropertyGroup><DefineConstants>$(DefineConstants);TOOLS</DefineConstants></PropertyGroup>
+  <ItemGroup><Compile Include="../Files/Checks.cs" /><ProjectReference Include="../../Apps/Files/ArctoliteFiles.csproj" /></ItemGroup>
+</Project>

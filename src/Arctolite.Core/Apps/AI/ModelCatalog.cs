@@ -53,7 +53,7 @@ public static class ModelCatalog
             Family = family, ParamsB = paramsB, Tools = tools, Pick = pick, ChatOnly = chatOnly,
         };
 
-    public static readonly IReadOnlyList<AIModelInfo> All = new AIModelInfo[]
+    static readonly IReadOnlyList<AIModelInfo> BuiltIn = new AIModelInfo[]
     {
         // ───────── the original five (keys and files unchanged) ─────────
         New("gemma3-1b", "Gemma 3 1B", "Gemma", 1, "Fastest and smallest. Good for quick questions with web search; often wrong on its own.",
@@ -237,13 +237,16 @@ public static class ModelCatalog
             null, ThinkingSupport.None, Apache2, 32768, ToolCalling.Good),
     };
 
+    /// <summary>Every model on offer: the ones above, after any the app adds (<see cref="AIHost.ExtraModels"/>).</summary>
+    public static IReadOnlyList<AIModelInfo> All => AIHost.ExtraModels.Count == 0 ? BuiltIn : AIHost.ExtraModels.Concat(BuiltIn).ToList();
+
     public const string DefaultKey = "gemma3-1b";
 
     public static AIModelInfo? Find(string? key) => All.FirstOrDefault(m => string.Equals(m.Key, key, StringComparison.OrdinalIgnoreCase));
-    public static AIModelInfo Default => All[0];
+    public static AIModelInfo Default => (AIHost.DefaultModel is { } k ? Find(k) : null) ?? BuiltIn[0];
 
     /// <summary>The model suggested for pictures: Gemma 3 4B (null when none can see).</summary>
-    public static AIModelInfo? VisionModel => Find("gemma3-4b") ?? All.FirstOrDefault(m => m.Vision);
+    public static AIModelInfo? VisionModel => AIHost.ExtraModels.FirstOrDefault(m => m.Vision) ?? Find("gemma3-4b") ?? All.FirstOrDefault(m => m.Vision);
 
     // ───────── what suits this PC ─────────
 

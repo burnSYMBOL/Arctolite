@@ -17,7 +17,7 @@ public sealed partial class AIEngine : IAIEngine
 {
     readonly string _dataDir;
     volatile AISettings _settings;
-    readonly HttpClient _web, _pagesHttp, _download, _local;
+    readonly HttpClient _web, _pagesHttp, _download, _tools, _local;
     readonly bool _ownsHttp;
     readonly AIStore _store;
     readonly WebSearcher _searcher;
@@ -75,7 +75,7 @@ public sealed partial class AIEngine : IAIEngine
             new(new NetworkLogHandler(inner, _netLog, purpose, () => _settings.Offline), disposeHandler: disposeInner);
         if (http is not null)
         {
-            _web = _pagesHttp = _download = http;
+            _web = _pagesHttp = _download = _tools = http;
         }
         else if (handler is not null)
         {
@@ -83,6 +83,7 @@ public sealed partial class AIEngine : IAIEngine
             _web = Logged(handler, "search", false);
             _pagesHttp = Logged(handler, "page", false);
             _download = Logged(handler, "download", false);
+            _tools = Logged(handler, "tool server", false);
         }
         else
         {
@@ -91,6 +92,8 @@ public sealed partial class AIEngine : IAIEngine
             _pagesHttp = Configure(Logged(NetGuard.CreatePageHandler(), "page"), TimeSpan.FromSeconds(30)); // result pages: no cookies, public addresses only
             _download = Logged(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.None, ConnectTimeout = TimeSpan.FromSeconds(15) }, "download");
             _download.Timeout = Timeout.InfiniteTimeSpan;
+            _tools = Logged(McpClient.Handler(), "tool server");
+            _tools.Timeout = Timeout.InfiniteTimeSpan; // (each question has a limit of its own)
         }
         _local = new HttpClient(new SocketsHttpHandler { UseProxy = false, UseCookies = false, ConnectTimeout = TimeSpan.FromSeconds(3), PooledConnectionIdleTimeout = TimeSpan.FromMinutes(5) }) { Timeout = Timeout.InfiniteTimeSpan };
         _store = new AIStore(Path.Combine(_dataDir, "ai.db"));
@@ -202,6 +205,7 @@ public sealed partial class AIEngine : IAIEngine
         try
         {
             if (AIDownloads.RuntimeInstalled(_dataDir, rt)) { progress?.Report(new DownloadProgress("llama.cpp", rt.Size, rt.Size)); return; }
+            if (rt.Url.Length == 0) throw new InvalidOperationException("Part of Arctolite AI is missing: the app was moved or deleted while it was open. Quit it and open it again."); // the engine inside the app: nothing to download
             var archive = Path.Combine(_dataDir, "downloads", rt.Name);
             await AIDownloads.DownloadAsync(_download, rt, archive, progress, "llama.cpp", ct).ConfigureAwait(false);
             AIDownloads.InstallRuntime(archive, rt, _dataDir);
@@ -301,11 +305,12 @@ public sealed partial class AIEngine : IAIEngine
             Projector = projector, CompactCache = s.CompactMemory, CompactV = CompactVFor(s.CompactMemory, ContextFor(s, c.Info), c.Key), DraftModel = draft,
         };
         // 3.19: a folder for the saved system-prompt prefix (llama-server refuses to start if it doesn't exist).
-        if (!_slotFilesOff && PromptPrefix.Supported(o) && PromptPrefix.FolderFor(_dataDir) is { } slots)
+        if (!_slotFilesOff && AIHost.BundledRuntime is null && PromptPrefix.Supported(o) && PromptPrefix.FolderFor(_dataDir) is { } slots)
         {
             try { Directory.CreateDirectory(slots); o = o with { SlotSavePath = slots }; }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         }
+        if (AIHost.BundledRuntime is not null) o = o with { Bundled = true, SleepSeconds = s.LocalApi ? 300 : s.KeepModelLoaded ? null : 900 };
         if (s.LocalApi) o = o with { FixedPort = Math.Clamp(s.LocalApiPort, 1024, 65535), ApiKey = EnsureLocalApiKey(s) };
         return o;
     }
@@ -365,7 +370,7 @@ public sealed partial class AIEngine : IAIEngine
                 if (!await PrewarmAsync(wanted, s, c, ct).ConfigureAwait(false) && wanted.UseGpu)
                     throw new InvalidOperationException("The graphics chip loaded the model but couldn't run it. " + FirstLine(_prewarmError ?? ""));
             }
-            catch (Exception ex) when (wanted.UseGpu && ex is not OperationCanceledException && !(ex is LlamaStartException l && LlamaStartup.IsBlocked(l.Problem)))
+            catch (Exception ex) when (wanted.UseGpu && AIHost.BundledRuntime is null && ex is not OperationCanceledException && !(ex is LlamaStartException l && LlamaStartup.IsBlocked(l.Problem)))
             {
                 // No usable Vulkan driver: the same build runs on the processor (Automatic remembers it).
                 LlamaStartup.Note("AI: graphics chip failed, using the processor: " + FirstLine(ex.Message));
@@ -655,14 +660,18 @@ public sealed partial class AIEngine : IAIEngine
         void Emit(AIEvent e) => output.TryWrite(e);
         var docPaths = options.Documents is { Count: > 0 } ds ? ds.Select(d => d.Path).ToList() : null;
         bool incognito = options.Incognito;
-        var previous = incognito ? (options.History?.ToList() ?? new List<AIMessage>()) : _store.Messages(conv).ToList();
+        var stored = incognito ? new List<AIMessage>() : _store.Messages(conv).ToList();
+        // A branch's first turns are in another conversation: then the app says what came before (AIHost.LongHistory; before, only private chats did).
+        bool told = AIHost.LongHistory && options.History is { Count: > 0 } && !incognito;
+        var previous = incognito || told ? (options.History?.ToList() ?? new List<AIMessage>()) : stored;
         bool saveQuestion = !incognito;
         if (options.Regenerate)
         {
             // Re-answer the last question: its answer is replaced, the question stays saved once (and leaves the
             // history sent to the model, since it's asked again now).
-            if (previous.Count > 0 && previous[^1].Role == "assistant") { if (!incognito) _store.DeleteMessage(previous[^1].Id); previous.RemoveAt(previous.Count - 1); }
+            if (previous.Count > 0 && previous[^1].Role == "assistant") { if (!incognito && !told) _store.DeleteMessage(previous[^1].Id); previous.RemoveAt(previous.Count - 1); }
             if (previous.Count > 0 && previous[^1].Role == "user") { previous.RemoveAt(previous.Count - 1); saveQuestion = false; }
+            if (told) { if (stored.Count > 0 && stored[^1].Role == "assistant") _store.DeleteMessage(stored[^1].Id); saveQuestion = stored.Count == 0; }
         }
         else if (!incognito && options.ModelKey is null && plan.Images is null && Replay(previous, question, options) is { } replay)
         {
@@ -678,10 +687,7 @@ public sealed partial class AIEngine : IAIEngine
         }
         if (saveQuestion) _store.AddMessage(conv, "user", question, web: options.WebSearch, documents: docPaths, extras: QuestionExtras(options));
 
-        // Built-in tools first: an instant answer (2+2, a UUID) needs no model at all.
-        var tools = await RunToolsAsync(question, options, Emit, ct).ConfigureAwait(false);
-        if (tools.Question is { Length: > 0 } stripped) question = stripped; // "/weather Paris" → "Paris" for the search and the model
-        if (tools.Instant is { } instant)
+        void Answered(ToolOutput instant)
         {
             if (IsOffline) Emit(new AIStep("offline", "Offline — answered on this PC"));
             Emit(new AIToolResult(instant));
@@ -689,12 +695,48 @@ public sealed partial class AIEngine : IAIEngine
             if (!incognito) _store.AddMessage(conv, "assistant", text, web: options.WebSearch, documents: docPaths, extras: new MessageExtras { Tools = new() { instant } });
             LastAnswerStats = new AnswerStats(0, 0, total.Elapsed.TotalSeconds, total.Elapsed.TotalSeconds, 0, 0, null, false);
             Emit(new AIDone(0, 0, total.Elapsed.TotalSeconds, false));
-            return;
         }
+
+        // Built-in tools first: an instant answer (2+2, a UUID) needs no model at all.
+        var tools = await RunToolsAsync(question, options, Emit, ct).ConfigureAwait(false);
+        if (tools.Question is { Length: > 0 } stripped) question = stripped; // "/weather Paris" → "Paris" for the search and the model
+        if (tools.Instant is { } instant) { Answered(instant); return; }
 
         // Load (or switch) the model while searching — unless another answer is being written right now.
         Task ready = _answerGate.CurrentCount > 0 || !_server.IsRunning ? EnsureStartedAsync(ct, plan.Model) : Task.CompletedTask;
         _ = ready.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+
+        // Tools of programs the person added (AIEngine.Outside.cs): each use was allowed by them.
+        var outside = options.Outside is null || options.ForcedTool is not null || tools.Outputs.Count > 0 ? [] : await RunOutsideAsync(question, options, previous, plan, ready, Emit, ct).ConfigureAwait(false);
+        if (outside.Count > 0) { tools = tools with { Outputs = outside }; options = options with { WebSearch = false }; }
+
+        // What it needs, in words that stand on their own (AIEngine.Plan.cs; only where the app asks for it).
+        LastPlan = null;
+        QuestionPlan? purpose = null;
+        if (AIHost.PlansQuestions)
+        {
+            // Documents of earlier questions stay part of the chat: a follow-up about them must never be answered from memory.
+            if (options.EarlierDocuments is { Count: > 0 } earlier && options.ForcedTool is null)
+            {
+                options = options with { Documents = [.. options.Documents ?? [], .. earlier.Where(e => options.Documents?.Any(d => d.Path == e.Path) != true)] };
+                docPaths = options.Documents!.Select(d => d.Path).ToList();
+            }
+            if (tools.Outputs.Count == 0) purpose = await PlanQuestionAsync(question, options, previous, plan, !IsOffline, ready, Emit, ct).ConfigureAwait(false);
+            // "And in Rome?" said nothing to the tools; "What is the weather in Rome tomorrow?" does.
+            // (When it only got the key words right, those: "Oslo weather Saturday".)
+            if (purpose is not null && previous.Count > 0 && (purpose.Question != question ? purpose.Question : purpose.Query) is { Length: > 0 } words
+                && await RunToolsAsync(words, options, Emit, ct).ConfigureAwait(false) is { Outputs.Count: > 0 } again)
+            {
+                tools = again;
+            }
+            // Still nothing, right after a tool's answer: the same tool, for the new words ("What about Oslo on Saturday?" after the weather in Rome).
+            else if (purpose is not null && FollowUpLeadRx().IsMatch(question) && previous.Count > 0 && previous[^1].Extras.Tools is { Count: 1 } last
+                && await RunToolsAsync(FollowUpLeadRx().Replace(question, "").Trim(' ', '?', '.'), options with { ForcedTool = last[0].ToolKey }, Emit, ct).ConfigureAwait(false) is { Outputs.Count: > 0 } same) tools = same;
+            if (purpose is not null && tools.Instant is { } instant2) { Answered(instant2); return; }
+            // The forecast, a sum or an exchange rate is the answer: pages about it would only add noise.
+            if (tools.Outputs.Count > 0 && tools.Outputs.All(t => ToolRouter.Find(t.ToolKey)?.Category is "Weather" or "Time" or "Math" or "Money")) options = options with { WebSearch = false };
+            if (purpose is { Web: false } || tools.Outputs.Count > 0 && purpose is not null || purpose is null && options.Documents is { Count: > 0 }) options = options with { WebSearch = false };
+        }
 
         var sources = new List<SourceText>();
         // Pictures found by the search (filled by the search part; saved with the answer).
@@ -711,7 +753,7 @@ public sealed partial class AIEngine : IAIEngine
 
         // Attached documents, the library, a page the user named, the last answer's pages, or a search by focus
         // (AIEngine.Search.cs). Pictures are reported as soon as they're found.
-        var stage = await GatherSourcesAsync(question, options, previous, s, sources, Emit, ready, ct).ConfigureAwait(false);
+        var stage = await GatherSourcesAsync(question, options, previous, s, sources, Emit, ready, ct, purpose).ConfigureAwait(false);
         fromCache = stage.FromCache;
         searchFailed = stage.SearchFailed;
         searchSeconds = stage.SearchSeconds;
@@ -736,18 +778,36 @@ public sealed partial class AIEngine : IAIEngine
         }
         else if (searchFailed && string.IsNullOrWhiteSpace(s.SystemPrompt))
             promptSettings = CopyWith(s, "Web search isn't available for this question, so answer from your own knowledge and mention that it may be out of date.");
+        if (!string.IsNullOrWhiteSpace(options.Instructions))
+        {
+            var was = promptSettings.SystemPrompt;
+            promptSettings = Clone(promptSettings);
+            promptSettings.SystemPrompt = string.IsNullOrWhiteSpace(was) ? options.Instructions : was.Trim() + "\n\n" + options.Instructions;
+        }
         var now = DateTimeOffset.Now;
         bool documents = options.Documents is { Count: > 0 } || options.UseLibrary;
-        var built = await Task.Run(() => PromptBuilder.Build(question, sources, previous, promptSettings, now, documents: documents, length: options.Length ?? s.Length), ct).ConfigureAwait(false);
+        var asked = purpose is null || previous.Count == 0 ? null : purpose.Question != question ? purpose.Question : purpose.Query.Length > 0 ? purpose.Query : null; // how it's ranked, beside how it was typed
+        if (stage.PromptQuestion != question) asked = null;
+        var kept = EarlierPicturesOf(previous, options);
+        var built = await Task.Run(() => PromptBuilder.Build(question, sources, previous, promptSettings, now, documents: documents, length: options.Length ?? s.Length, meaning: asked, pictures: kept), ct).ConfigureAwait(false);
         // Pictures take room in the prompt too: counted before fitting the sources, so the answer keeps its share.
         int imageTokens = (plan.Images?.Count ?? 0) * ImageTokens;
+        imageTokens += built.Messages.Sum(m => m.Images?.Count ?? 0) * ImageTokens;
         int promptTokens = await MeasureAsync(built, ct).ConfigureAwait(false) + imageTokens;
         int limit = s.ContextSize - PromptBuilder.AnswerReserve(s.ContextSize, s.MaxAnswerTokens);
+        // A long chat: the oldest turns make room first.
+        int less = 0;
+        for (int attempt = 0; AIHost.LongHistory && attempt < 4 && promptTokens > limit && previous.Count > 0; attempt++)
+        {
+            less += (int)((promptTokens - limit) * 1.15) + 32;
+            built = PromptBuilder.Build(question, sources, previous, promptSettings, now, documents, null, options.Length ?? s.Length, asked, kept, less);
+            promptTokens = await MeasureAsync(built, ct).ConfigureAwait(false) + imageTokens;
+        }
         for (int attempt = 0; attempt < 3 && promptTokens > limit && sources.Count > 0; attempt++)
         {
             // The estimate was optimistic: shrink the source budget by the overshoot and rebuild.
             int budget = Math.Max(150, built.SourceTokens - (int)((promptTokens - limit) * 1.25) - 32);
-            built = PromptBuilder.Build(question, sources, previous, promptSettings, now, documents, budget, options.Length ?? s.Length);
+            built = PromptBuilder.Build(question, sources, previous, promptSettings, now, documents, budget, options.Length ?? s.Length, asked, kept, less);
             promptTokens = await MeasureAsync(built, ct).ConfigureAwait(false) + imageTokens;
         }
         if (promptTokens > limit)
@@ -763,6 +823,7 @@ public sealed partial class AIEngine : IAIEngine
         }
 
         // One streamed pass.
+        if (built.Forgotten > 0) Emit(new AIForgotten(built.Forgotten));
         var messages = AttachImages(built.Messages, plan.Images);
         LastPrompt = messages;
         Emit(new AIStep("think", "Thinking…"));
@@ -781,7 +842,7 @@ public sealed partial class AIEngine : IAIEngine
             Emit(new AIModelUsed(used.Key, used.Name));
             if (stage.Offline) { answer.Append(OfflinePrefix); Emit(new AIToken(OfflinePrefix)); }
             int maxTokens = Math.Max(64, Math.Min(s.MaxAnswerTokens, s.ContextSize - promptTokens - 8));
-            var chat = new ChatSettings(maxTokens, s.Temperature) { EnableThinking = plan.EnableThinking, Slot = 0 };
+            var chat = new ChatSettings(maxTokens, s.Temperature) { EnableThinking = plan.EnableThinking, Slot = 0, Dry = plan.Model.Info?.Steady != true };
             // 3.19: the slot starts with the processed fixed system prompt (put back from its file when something else ran).
             await EnsurePrefixAsync(messages, now, plan.EnableThinking, ct).ConfigureAwait(false);
             await foreach (var chunk in _server.ChatAsync(messages, chat, ct).ConfigureAwait(false))
@@ -841,6 +902,7 @@ public sealed partial class AIEngine : IAIEngine
             Tools = tools.Outputs.Count > 0 ? tools.Outputs.ToList() : null,
             Images = foundImages is { Count: > 0 } ? foundImages : null,
             Stopped = stopped,
+            Forgotten = built.Forgotten > 0 ? built.Forgotten : null,
         };
         long SaveAnswer(string text, bool stopped) =>
             incognito ? 0 : _store.AddMessage(conv, "assistant", text, sourceList, pt, at, options.WebSearch, docPaths, AnswerExtras(stopped));
@@ -851,7 +913,7 @@ public sealed partial class AIEngine : IAIEngine
         ContextSize = s.ContextSize, Threads = s.Threads, Processor = s.Processor, CustomModelPath = s.CustomModelPath, MaxAnswerTokens = s.MaxAnswerTokens,
         Temperature = s.Temperature, WebSearchByDefault = s.WebSearchByDefault, Providers = s.Providers, DonSeTchPath = s.DonSeTchPath,
         WebSearchRsPath = s.WebSearchRsPath, SafeSearch = s.SafeSearch, Region = s.Region, PagesToRead = s.PagesToRead, CacheHours = s.CacheHours,
-        KeepModelLoaded = s.KeepModelLoaded, IdleUnloadMinutes = s.IdleUnloadMinutes, IdleUnloadChosen = s.IdleUnloadChosen, SystemPrompt = systemPrompt,
+        HistoryTokens = s.HistoryTokens, KeepModelLoaded = s.KeepModelLoaded, IdleUnloadMinutes = s.IdleUnloadMinutes, IdleUnloadChosen = s.IdleUnloadChosen, SystemPrompt = systemPrompt,
     };
 
     const string StoppedMessage = "The model stopped unexpectedly — it will restart on your next question.";
@@ -951,6 +1013,9 @@ public sealed partial class AIEngine : IAIEngine
 
     // ---------------------------------------------------------------- resources
 
+    public HttpClient? Online => _download;
+    public HttpClient? ToolServers => _tools;
+
     public ResourceUsage Usage()
     {
         var p = _server.Process;
@@ -971,7 +1036,7 @@ public sealed partial class AIEngine : IAIEngine
         CloseWikipedia();
         _store.Dispose();
         _local.Dispose();
-        if (_ownsHttp) { _web.Dispose(); _pagesHttp.Dispose(); _download.Dispose(); }
+        if (_ownsHttp) { _web.Dispose(); _pagesHttp.Dispose(); _download.Dispose(); _tools.Dispose(); }
         _life.Dispose();
     }
 }

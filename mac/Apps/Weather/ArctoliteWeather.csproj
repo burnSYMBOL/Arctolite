@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../../App.props" />
+  <PropertyGroup><AssemblyName>ArctoliteWeather</AssemblyName><Product>Arctolite Weather</Product></PropertyGroup>
+  <ItemGroup>
+    <!-- The sky's painter is the Windows app's own file (Skia only), the Moon is Almanac's. -->
+    <Compile Include="../../../src/ArctoliteLaunch/UI/Apps/Weather/SkySkia.cs" Link="Shared/SkySkia.cs" />
+    <Compile Include="../Almanac/MoonDisc.cs" Link="Shared/MoonDisc.cs" />
+    <!-- The map page's Leaflet 1.9.4 (BSD, from its official release; LICENSE.txt beside it goes into the app). -->
+    <EmbeddedResource Include="leaflet/leaflet.js" LogicalName="leaflet.js" />
+    <EmbeddedResource Include="leaflet/leaflet.css" LogicalName="leaflet.css" />
+    <EmbeddedResource Include="leaflet/LICENSE.txt" LogicalName="leaflet.txt" />
+    <EmbeddedResource Include="../../../assets/moon/*.jpg" LogicalName="Moon.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

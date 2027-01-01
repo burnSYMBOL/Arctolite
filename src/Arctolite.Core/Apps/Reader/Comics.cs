@@ -145,16 +145,38 @@ public sealed class ComicArchive : IDisposable
 
     public static ComicArchive Open(Stream stream) => new(ArchiveFactory.OpenArchive(stream));
 
-    /// <summary>A page's picture bytes.</summary>
-    public byte[] ReadPage(int index)
+    /// <summary>A page's picture bytes (an error when it unpacks to more than <paramref name="max"/> bytes, whatever the archive says).</summary>
+    public byte[] ReadPage(int index, long max = long.MaxValue)
     {
         lock (_lock)
         {
             using var s = _pages[index].OpenEntryStream();
             using var ms = new MemoryStream();
-            s.CopyTo(ms);
+            s.CopyTo(new Counted(ms, max));
             return ms.ToArray();
         }
+    }
+
+    /// <summary>Counts what's written through it and stops at a limit: archives can lie about their sizes.</summary>
+    sealed class Counted(Stream to, long max) : Stream
+    {
+        long _n;
+        public override void Write(byte[] b, int o, int c) => Write(b.AsSpan(o, c));
+        public override void Write(ReadOnlySpan<byte> b)
+        {
+            _n += b.Length;
+            if (_n > max) throw new InvalidDataException("This comic holds far more than its pages would once it's unpacked, so it wasn't opened.");
+            to.Write(b);
+        }
+        public override void Flush() => to.Flush();
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => _n;
+        public override long Position { get => _n; set => throw new NotSupportedException(); }
+        public override int Read(byte[] b, int o, int c) => throw new NotSupportedException();
+        public override long Seek(long o, SeekOrigin w) => throw new NotSupportedException();
+        public override void SetLength(long v) => throw new NotSupportedException();
     }
 
     public void Dispose() => _archive.Dispose();
@@ -165,10 +187,11 @@ public sealed class ComicArchive : IDisposable
     /// <summary>
     /// Unpacks every page into <paramref name="dir"/> in one pass (RAR and 7-Zip archives are often "solid": a page
     /// can only be reached by unpacking everything before it, so pages aren't read one at a time). Returns the files
-    /// in reading order.
+    /// in reading order. No more than <paramref name="max"/> bytes are ever written.
     /// </summary>
-    public static List<string> ExtractAll(string path, string dir, IProgress<double>? progress = null, CancellationToken ct = default)
+    public static List<string> ExtractAll(string path, string dir, IProgress<double>? progress = null, CancellationToken ct = default, long max = long.MaxValue)
     {
+        long left = max;
         Directory.CreateDirectory(dir);
         using var archive = ArchiveFactory.OpenArchive(path);
         var all = archive.Entries.Where(e => !e.IsDirectory && e.Key is not null).ToList();
@@ -186,7 +209,7 @@ public sealed class ComicArchive : IDisposable
                 ct.ThrowIfCancellationRequested();
                 if (!index.TryGetValue(e.Key!, out var i)) continue;
                 var tmp = files[i] + ".part";
-                using (var src = e.OpenEntryStream()) using (var f = File.Create(tmp)) src.CopyTo(f);
+                using (var src = e.OpenEntryStream()) using (var f = File.Create(tmp)) { var c = new Counted(f, left); src.CopyTo(c); left -= c.Length; }
                 File.Move(tmp, files[i], true);
                 progress?.Report(++done / (double)Math.Max(1, order.Count));
             }
@@ -200,7 +223,7 @@ public sealed class ComicArchive : IDisposable
             if (e.IsDirectory || e.Key is null || !index.TryGetValue(e.Key, out var i)) continue;
             var target = files[i];
             var tmp = target + ".part";
-            using (var f = File.Create(tmp)) reader.WriteEntryTo(f);
+            using (var f = File.Create(tmp)) { var c = new Counted(f, left); reader.WriteEntryTo(c); left -= c.Length; }
             File.Move(tmp, target, true);
             progress?.Report(++done / (double)Math.Max(1, order.Count));
         }

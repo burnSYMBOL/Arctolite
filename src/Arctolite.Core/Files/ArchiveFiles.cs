@@ -118,7 +118,8 @@ public static class ArchiveFiles
         return full.StartsWith(prefix, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal) ? full : null;
     }
 
-    public static ArchiveListing List(string archive, CancellationToken ct = default)
+    /// <param name="password">Opens archives that hide even the names (7z, rar).</param>
+    public static ArchiveListing List(string archive, CancellationToken ct = default, string? password = null)
     {
         var raw = new List<ArchiveEntry>();
         if (IsZip(archive))
@@ -133,7 +134,7 @@ public static class ArchiveFiles
         }
         else if (IsRandomAccess(archive))
         {
-            using var a = ArchiveFactory.OpenArchive(archive, new ReaderOptions());
+            using var a = ArchiveFactory.OpenArchive(archive, new ReaderOptions { Password = password });
             foreach (var e in a.Entries)
             {
                 ct.ThrowIfCancellationRequested();
@@ -185,16 +186,16 @@ public static class ArchiveFiles
     /// Entries that would escape <paramref name="dest"/> are skipped and counted in <paramref name="skipped"/>.
     /// </summary>
     public static List<string> Extract(string archive, string dest, IReadOnlyCollection<string>? chosen, string stripPrefix,
-        IProgress<ArchiveProgress>? progress, CancellationToken ct, out int skipped, ArchiveLimits? limits = null)
+        IProgress<ArchiveProgress>? progress, CancellationToken ct, out int skipped, ArchiveLimits? limits = null, string? password = null)
     {
         limits ??= ArchiveLimits.Default;
         stripPrefix = NormalizeEntryPath(stripPrefix);
         Directory.CreateDirectory(dest);
         long total = 0;
-        try { total = List(archive, ct).Entries.Where(e => !e.IsFolder && IsChosen(e.Path, chosen)).Sum(e => e.Size); } catch (OperationCanceledException) { throw; } catch { }
+        try { total = List(archive, ct, password).Entries.Where(e => !e.IsFolder && IsChosen(e.Path, chosen)).Sum(e => e.Size); } catch (OperationCanceledException) { throw; } catch { }
         var state = new ExtractState(dest, stripPrefix, chosen, limits, progress, total, ct);
 
-        if (IsZip(archive))
+        if (IsZip(archive) && password is null)
         {
             using var zip = ZipFile.OpenRead(archive);
             foreach (var e in zip.Entries)
@@ -203,9 +204,14 @@ public static class ArchiveFiles
                 state.Entry(e.FullName, dir, e.Length, e.CompressedLength, e.LastWriteTime.DateTime, () => e.Open());
             }
         }
-        else if (IsRandomAccess(archive))
+        else if (IsRandomAccess(archive) || password is not null)
         {
-            using var a = ArchiveFactory.OpenArchive(archive, new ReaderOptions());
+            using var a = ArchiveFactory.OpenArchive(archive, new ReaderOptions { Password = password });
+            if (IsZip(archive)) // (each file has its own lock; the order they stand in doesn't matter)
+            {
+                foreach (var e in a.Entries) { if (e.Key is null) continue; state.Entry(e.Key, e.IsDirectory, e.Size, e.CompressedSize, e.LastModifiedTime, () => e.OpenEntryStream(), e.LinkTarget); }
+                skipped = state.Skipped; progress?.Report(new ArchiveProgress(state.Done, Math.Max(state.Done, total), "", state.Items)); return state.TopLevel.ToList();
+            }
             using var r = a.ExtractAllEntries();
             while (r.MoveToNextEntry())
             {

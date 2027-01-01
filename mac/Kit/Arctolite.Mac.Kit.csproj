@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Arctolite's own building blocks (Ui, GlassButton, Kit, sheets, AppWindow…) on Avalonia, under the names the Windows apps use. -->
+  <PropertyGroup><RootNamespace>Arctolite</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <ProjectReference Include="../../src/Arctolite.Core/Arctolite.Core.csproj" />
+    <Using Include="Arctolite.Wpf" />
+    <InternalsVisibleTo Include="Shots" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../src/ArctoliteLaunch/UI/Apps/Looks.cs" Link="Shared/Looks.cs" />
+  </ItemGroup>
+</Project>

@@ -94,9 +94,18 @@ public sealed partial class AIEngine
         foreach (var f in new[] { file, file + ".part", proj, proj + ".part" })
         {
             if (f is null || !File.Exists(f)) continue;
-            try { File.Delete(f); any = true; } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            try { if (AIHost.RemoveFile is { } remove && !f.EndsWith(".part", StringComparison.Ordinal)) any |= remove(f); else { File.Delete(f); any = true; } } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
         if (any && !IsInstalled && !_server.IsRunning) SetStatus(AIState.NotInstalled, "Needs a download for the chosen model");
+        return any;
+    }
+
+    public bool DeletePartialDownload(string key)
+    {
+        if (ModelCatalog.Find(key) is not { } m) return false;
+        bool any = false;
+        foreach (var f in new[] { ModelFile(_dataDir, m), ProjectorFile(_dataDir, m) })
+            try { if (f is not null && File.Exists(f + ".part")) { File.Delete(f + ".part"); any = true; } } catch (IOException) { } catch (UnauthorizedAccessException) { }
         return any;
     }
 
@@ -277,7 +286,7 @@ public sealed partial class AIEngine
     {
         error = CheckImages(o.Images);
         if (error is not null) return null;
-        bool vision = o.Images is { Count: > 0 };
+        bool vision = o.Images is { Count: > 0 } || AIHost.LongHistory && o.EarlierImages is { Count: > 0 };
         var model = ChooseModel(s, o.ModelKey, vision, _dataDir, File.Exists, out error);
         if (model is null) return null;
         var (kwarg, thinks) = ThinkingFor(model.Info?.Thinking ?? ThinkingSupport.None, o.Thinking, s.Thinking);
@@ -286,7 +295,7 @@ public sealed partial class AIEngine
         e.Thinking = thinks;
         e.MaxAnswerTokens = MaxTokensFor(e.Length, s.MaxAnswerTokens, thinks);
         e.ContextSize = ContextFor(s, model.Info);
-        return new AnswerPlan(model, e, kwarg, thinks, vision ? o.Images : null);
+        return new AnswerPlan(model, e, kwarg, thinks, o.Images is { Count: > 0 } ? o.Images : null);
     }
 
     /// <summary>
@@ -294,7 +303,7 @@ public sealed partial class AIEngine
     /// its cache small already). It costs about half the generation speed on the CPU (see <see cref="LlamaOptions.CompactV"/>).
     /// </summary>
     public static bool CompactVFor(bool compactMemory, int context, string modelKey) =>
-        compactMemory && context >= 8192 && !modelKey.StartsWith("gemma3", StringComparison.OrdinalIgnoreCase);
+        compactMemory && context >= 8192 && !modelKey.StartsWith("gemma3", StringComparison.OrdinalIgnoreCase) && !modelKey.StartsWith("gemma4", StringComparison.OrdinalIgnoreCase);
 
     static int ContextFor(AISettings s, AIModelInfo? m) => Math.Clamp(s.ContextSize, 1024, Math.Min(131072, m?.MaxContext ?? 131072));
 
@@ -431,6 +440,14 @@ public sealed partial class AIEngine
         catch (Exception ex) when (ex is Microsoft.Data.Sqlite.SqliteException or IOException) { return null; }
     }
 
+    /// <summary>The pictures of earlier questions, by their place in <paramref name="previous"/>; null when there are none (or the app doesn't keep them).</summary>
+    public static IReadOnlyDictionary<int, IReadOnlyList<AIImage>>? EarlierPicturesOf(IReadOnlyList<AIMessage> previous, AskOptions o)
+    {
+        if (!AIHost.LongHistory || o.EarlierImages is not { Count: > 0 } l) return null; var d = new Dictionary<int, IReadOnlyList<AIImage>>(); var asked = Enumerable.Range(0, previous.Count).Where(i => previous[i].Role == "user").ToList();
+        foreach (var e in l) if (e.Back >= 1 && e.Back <= asked.Count && e.Images.Count > 0 && CheckImages(e.Images) is null) d[asked[^e.Back]] = e.Images;
+        return d.Count > 0 ? d : null;
+    }
+
     /// <summary>The pictures go with the question (the last user message).</summary>
     public static IReadOnlyList<ChatMessage> AttachImages(IReadOnlyList<ChatMessage> messages, IReadOnlyList<AIImage>? images)
     {
@@ -473,13 +490,13 @@ public sealed partial class AIEngine
         var question = previous[qi].Text;
         // The model that wrote it carries on, when it's still here.
         if (options.ModelKey is null && last.Extras.ModelKey is { } k && k != plan.Model.Key && IsModelInstalled(k)
-            && PlanAnswer(_settings, options with { ModelKey = k, Images = null }, out _) is { } same)
+            && PlanAnswer(_settings, options with { ModelKey = k, Images = AIHost.LongHistory ? options.Images : null }, out _) is { } same)
             plan = same;
         var s = plan.Settings;
         var prefix = WithoutStoppedMark(last.Text).TrimEnd();
         var sources = last.Sources.Select(x => new SourceText(x.Number, x.Title, x.Url, x.Site, null, x.Snippet ?? "", x.Snippet)).ToList();
-        var built = PromptBuilder.Build(question, sources, previous.Take(qi).ToList(), s, DateTimeOffset.Now, last.DocumentPaths.Count > 0);
-        var messages = built.Messages.Append(new ChatMessage("assistant", prefix)).ToList();
+        var built = PromptBuilder.Build(question, sources, previous.Take(qi).ToList(), s, DateTimeOffset.Now, last.DocumentPaths.Count > 0, pictures: EarlierPicturesOf(previous.Take(qi).ToList(), options));
+        var messages = (AIHost.LongHistory ? AttachImages(built.Messages, plan.Images) : built.Messages).Append(new ChatMessage("assistant", prefix)).ToList();
         LastPrompt = messages;
 
         var added = new StringBuilder();
@@ -496,7 +513,7 @@ public sealed partial class AIEngine
             int prefixTokens = AIText.EstimateTokens(string.Join("\n", messages.Select(m => m.Content)));
             int maxTokens = Math.Max(64, Math.Min(MaxTokensFor(s.Length, _settings.MaxAnswerTokens, false), s.ContextSize - prefixTokens - 16));
             // Carrying on the text itself: no thinking first.
-            var cs = new ChatSettings(maxTokens, s.Temperature) { EnableThinking = plan.Model.Info?.Thinking == ThinkingSupport.Optional ? false : null };
+            var cs = new ChatSettings(maxTokens, s.Temperature) { EnableThinking = plan.Model.Info?.Thinking == ThinkingSupport.Optional ? false : null, Dry = plan.Model.Info?.Steady != true };
             await foreach (var chunk in _server.ChatAsync(messages, cs, ct).ConfigureAwait(false))
             {
                 if (chunk.Error is not null) { failure = chunk.Error; break; }
@@ -552,7 +569,7 @@ public sealed partial class AIEngine
             var messages = new List<ChatMessage>();
             if (!string.IsNullOrWhiteSpace(system)) messages.Add(new ChatMessage("system", system));
             messages.Add(new ChatMessage("user", user));
-            var cs = new ChatSettings(max, s.Temperature) { EnableThinking = support == ThinkingSupport.Optional ? false : null };
+            var cs = new ChatSettings(max, s.Temperature) { EnableThinking = support == ThinkingSupport.Optional ? false : null, Dry = used.Info?.Steady != true };
             await foreach (var c in _server.ChatAsync(messages, cs, token).ConfigureAwait(false))
             {
                 if (c.Error is not null) throw new InvalidOperationException(c.Error);
@@ -600,8 +617,8 @@ public sealed partial class AIEngine
         {
             var s = _settings;
             var model = ChooseModel(s, null, false, _dataDir, File.Exists, out var error) ?? throw new InvalidOperationException(error);
-            var modes = new List<bool> { false };
-            if (AIDownloads.RuntimeFor(true) is { } gpuRt && AIDownloads.RuntimeInstalled(_dataDir, gpuRt)) modes.Add(true);
+            var modes = new List<bool> { AIHost.BundledRuntime is not null }; // the app's own runtime: only as it's always used
+            if (AIHost.BundledRuntime is null && AIDownloads.RuntimeFor(true) is { } gpuRt && AIDownloads.RuntimeInstalled(_dataDir, gpuRt)) modes.Add(true);
             foreach (var gpu in modes)
             {
                 ct.ThrowIfCancellationRequested();

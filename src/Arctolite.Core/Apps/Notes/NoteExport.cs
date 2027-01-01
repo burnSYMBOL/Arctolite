@@ -4,6 +4,9 @@ using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using W = DocumentFormat.OpenXml.Wordprocessing;
+using A = DocumentFormat.OpenXml.Drawing;
+using DW = DocumentFormat.OpenXml.Drawing.Wordprocessing;
+using PIC = DocumentFormat.OpenXml.Drawing.Pictures;
 
 namespace Arctolite.Core.Apps.Notes;
 
@@ -14,6 +17,9 @@ public enum NoteBlockKind { Heading, Paragraph, Bullet, Numbered, Task, Quote, C
 
 /// <summary>One block of a note (a heading, a paragraph, a list item, a quote, a code block or a rule).</summary>
 public sealed record NoteBlock(NoteBlockKind Kind, IReadOnlyList<NoteRun> Runs, int Level = 0, int Number = 0, bool Checked = false, IReadOnlyList<string>? Lines = null);
+
+/// <summary>A picture for the Word document: PNG or JPEG, with its size in pixels.</summary>
+public sealed record NotePicture(byte[] Data, bool Jpeg, int Width, int Height);
 
 /// <summary>
 /// Exports a note: Markdown (the everyday parts — headings, paragraphs, bold/italic/strike/code, links, bullet, numbered
@@ -159,7 +165,8 @@ public static class NoteExport
     // ───────── Word ─────────
 
     /// <summary>Writes a Word document (.docx) with real heading styles (Word's navigation pane shows them).</summary>
-    public static void ToDocx(IReadOnlyList<NoteBlock> blocks, Stream output, string title)
+    /// <param name="picture">Gives the picture a link goes to ("![name](file.png)"); without it pictures stay links.</param>
+    public static void ToDocx(IReadOnlyList<NoteBlock> blocks, Stream output, string title, Func<string, NotePicture?>? picture = null)
     {
         using var doc = WordprocessingDocument.Create(output, WordprocessingDocumentType.Document);
         var main = doc.AddMainDocumentPart();
@@ -168,6 +175,7 @@ public static class NoteExport
         doc.PackageProperties.Title = title;
         doc.PackageProperties.Creator = "Arctolite Notes";
         var body = new W.Body();
+        uint pictures = 0;
         foreach (var b in blocks)
         {
             switch (b.Kind)
@@ -183,12 +191,46 @@ public static class NoteExport
                 case NoteBlockKind.Bullet: body.Append(Para(Prefix("•\t", b.Runs), "ListItem", b.Level)); break;
                 case NoteBlockKind.Numbered: body.Append(Para(Prefix(b.Number + ".\t", b.Runs), "ListItem", b.Level)); break;
                 case NoteBlockKind.Task: body.Append(Para(Prefix((b.Checked ? "☑" : "☐") + "\t", b.Runs), "ListItem", b.Level)); break;
-                default: body.Append(Para(b.Runs, null)); break;
+                default:
+                    if (picture is null) { body.Append(Para(b.Runs, null)); break; }
+                    // Pictures get a paragraph of their own between the words around them.
+                    var some = new List<NoteRun>();
+                    void Flush() { if (some.Any(r => r.Text.Trim().Length > 0)) body.Append(Para(some, null)); some = new List<NoteRun>(); }
+                    for (int i = 0; i < b.Runs.Count; i++)
+                    {
+                        var r = b.Runs[i];
+                        if (r.Link is null && r.Text.EndsWith('!') && i + 1 < b.Runs.Count && b.Runs[i + 1].Link is { } link && picture(link) is { } pic)
+                        {
+                            some.Add(r with { Text = r.Text[..^1] }); Flush();
+                            body.Append(Picture(main, pic, ++pictures, b.Runs[i + 1].Text)); i++;
+                        }
+                        else some.Add(r);
+                    }
+                    Flush();
+                    break;
             }
         }
         body.Append(new W.SectionProperties(new W.PageMargin { Top = 1134, Bottom = 1134, Left = 1134, Right = 1134 }));
         main.Document = new W.Document(body);
         main.Document.Save();
+    }
+
+    static W.Paragraph Picture(MainDocumentPart main, NotePicture p, uint id, string name)
+    {
+        var part = main.AddImagePart(p.Jpeg ? ImagePartType.Jpeg : ImagePartType.Png);
+        using (var m = new MemoryStream(p.Data)) part.FeedData(m);
+        // At most 16 cm wide and 20 cm tall; 9,525 units to a pixel.
+        double k = Math.Min(1, Math.Min(5_760_000.0 / (p.Width * 9525.0), 7_200_000.0 / (p.Height * 9525.0)));
+        long w = (long)(p.Width * 9525 * k), h = (long)(p.Height * 9525 * k);
+        name = Clean(name.Length > 0 ? name : "Picture");
+        return new W.Paragraph(new W.Run(new W.Drawing(new DW.Inline(
+            new DW.Extent { Cx = w, Cy = h }, new DW.EffectExtent { LeftEdge = 0, TopEdge = 0, RightEdge = 0, BottomEdge = 0 }, new DW.DocProperties { Id = id, Name = "Picture " + id, Description = name },
+            new DW.NonVisualGraphicFrameDrawingProperties(new A.GraphicFrameLocks { NoChangeAspect = true }),
+            new A.Graphic(new A.GraphicData(new PIC.Picture(
+                new PIC.NonVisualPictureProperties(new PIC.NonVisualDrawingProperties { Id = id, Name = name }, new PIC.NonVisualPictureDrawingProperties()),
+                new PIC.BlipFill(new A.Blip { Embed = main.GetIdOfPart(part) }, new A.Stretch(new A.FillRectangle())),
+                new PIC.ShapeProperties(new A.Transform2D(new A.Offset { X = 0, Y = 0 }, new A.Extents { Cx = w, Cy = h }), new A.PresetGeometry(new A.AdjustValueList()) { Preset = A.ShapeTypeValues.Rectangle }))) { Uri = "http://schemas.openxmlformats.org/drawingml/2006/picture" }))
+        { DistanceFromTop = 0, DistanceFromBottom = 0, DistanceFromLeft = 0, DistanceFromRight = 0 })));
     }
 
     static IReadOnlyList<NoteRun> Prefix(string p, IReadOnlyList<NoteRun> runs) => new[] { new NoteRun(p) }.Concat(runs).ToList();

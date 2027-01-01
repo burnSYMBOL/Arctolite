@@ -23,8 +23,16 @@ public static class PodcastDirectory
         $"https://rss.applemarketingtools.com/api/v2/{Country(country).ToLowerInvariant()}/podcasts/top/{(count <= 10 ? 10 : count <= 25 ? 25 : 50)}/podcasts.json";
 
     /// <summary>The older iTunes RSS chart (same shows, different shape), used when the first one fails.</summary>
-    public static string LegacyTopUrl(string country = "US", int count = 25) =>
-        $"https://itunes.apple.com/{Country(country).ToLowerInvariant()}/rss/toppodcasts/limit={Math.Clamp(count, 1, 100)}/json";
+    /// <param name="genre">One of <see cref="Categories"/>; 0: all of them.</param>
+    public static string LegacyTopUrl(string country = "US", int count = 25, int genre = 0) =>
+        $"https://itunes.apple.com/{Country(country).ToLowerInvariant()}/rss/toppodcasts/limit={Math.Clamp(count, 1, 100)}{(genre > 0 ? "/genre=" + genre.ToString(CultureInfo.InvariantCulture) : "")}/json";
+
+    /// <summary>Apple's podcast categories, which have a chart each.</summary>
+    public static readonly IReadOnlyList<(int Id, string Name)> Categories =
+    [
+        (1303, "Comedy"), (1489, "News"), (1488, "True Crime"), (1324, "Society & Culture"), (1545, "Sports"), (1321, "Business"), (1304, "Education"), (1512, "Health & Fitness"), (1487, "History"), (1309, "TV & Film"),
+        (1301, "Arts"), (1533, "Science"), (1318, "Technology"), (1483, "Fiction"), (1310, "Music"), (1305, "Kids & Family"), (1502, "Leisure"), (1314, "Religion & Spirituality"), (1511, "Government"),
+    ];
 
     /// <summary>A two-letter country code (the region's, else US).</summary>
     public static string Country(string? c) => c is { Length: 2 } && c.All(char.IsAsciiLetter) ? c.ToUpperInvariant() : "US";

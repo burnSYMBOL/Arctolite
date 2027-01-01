@@ -1,0 +1,2 @@
+CAT=public.app-category.photography
+EXTRA="<key>NSCameraUsageDescription</key><string>Camera shows your camera's picture and takes the photos and videos you ask for. They stay on this Mac.</string><key>NSMicrophoneUsageDescription</key><string>Camera records sound with your videos. The microphone is on only while a video is being recorded.</string><key>NSCameraUseContinuityCameraDeviceType</key><true/>"

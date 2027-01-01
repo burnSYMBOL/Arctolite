@@ -59,7 +59,7 @@ public sealed partial class AIEngine
             FocusSources.WithCredit(x.Url, string.IsNullOrWhiteSpace(x.Snippet) ? null : x.Snippet!.Length > 300 ? x.Snippet[..300].TrimEnd() + "…" : x.Snippet))).ToList();
 
     internal async Task<SourceStage> GatherSourcesAsync(string question, AskOptions options, IReadOnlyList<AIMessage> previous, AISettings s,
-        List<SourceText> sources, Action<AIEvent> emit, Task ready, CancellationToken ct)
+        List<SourceText> sources, Action<AIEvent> emit, Task ready, CancellationToken ct, QuestionPlan? purpose = null)
     {
         var st = new SourceStage { PromptQuestion = question };
         LastSearchAttempts = Array.Empty<SearchAttempt>();
@@ -74,9 +74,9 @@ public sealed partial class AIEngine
         // Pictures (web and news questions) while everything else happens; shown as soon as they're found.
         Task<List<ImageHit>>? images = null;
         if (options.WebSearch && !offline && url is null && options.Focus is SearchFocus.Web or SearchFocus.News && options.Documents is not { Count: > 0 } && !options.UseLibrary
-            && FollowUpOf(question, previous) is null) // a follow-up's own words ("when was it released?") make poor picture searches
+            && (purpose is not null || FollowUpOf(question, previous) is null)) // a follow-up's own words ("when was it released?") make poor picture searches
         {
-            images = FocusSources.ImagesAsync(_pagesHttp, question, 6, ct);
+            images = FocusSources.ImagesAsync(_pagesHttp, purpose is { Web: true } ? purpose.Query : question, 6, ct);
             _ = images.ContinueWith(t => { if (t.IsCompletedSuccessfully && t.Result.Count > 0) emit(new AIImagesFound(t.Result)); }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
         }
 
@@ -122,8 +122,8 @@ public sealed partial class AIEngine
         }
         else if (options.WebSearch)
         {
-            string searchQuestion = question;
-            if (!options.Regenerate && options.Focus is SearchFocus.Web or SearchFocus.News && FollowUpOf(question, previous) is { } fu)
+            string searchQuestion = purpose is { Web: true } ? purpose.Query : question;
+            if (purpose is null && !options.Regenerate && options.Focus is SearchFocus.Web or SearchFocus.News && FollowUpOf(question, previous) is { } fu)
             {
                 if (ReusePreviousPages(question, fu.Answer) is { Count: > 0 } reused)
                 {
@@ -143,7 +143,7 @@ public sealed partial class AIEngine
             }
         }
 
-        AssignPages(sources, st.PromptQuestion, s);
+        AssignPages(sources, purpose?.Question ?? st.PromptQuestion, s);
 
         if (images is not null)
         {

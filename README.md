@@ -14,7 +14,7 @@
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-f0b400?style=for-the-badge">
 </p>
 
-[**📦 The apps**](#apps) · [**⬇️ Download**](#which) · [**🆕 What's new**](#new) · [**👆 Gestures**](#gestures) · [**🛠 Build**](#build) · [**🧭 Architecture**](#architecture) · [**📖 User guide**](docs/USER_GUIDE.md)
+[**📦 The apps**](#apps) · [**🍎 For Mac**](#mac) · [**⬇️ Download**](#which) · [**🆕 What's new**](#new) · [**👆 Gestures**](#gestures) · [**🛠 Build**](#build) · [**🧭 Architecture**](#architecture) · [**📖 User guide**](docs/USER_GUIDE.md)
 
 </div>
 
@@ -30,6 +30,22 @@ Windows 11 runs on wonderful touchscreen laptops and tablets, but most of its ap
 - 🔒 **Local by default:** no account, no telemetry. Apps only go online for what you ask of them (your mail, your feeds, the weather)
 
 Formerly **LaunchGlass**, and **Arctolite Launch** up to 2.5. See [*Upgrading from 2.x*](#upgrading) below.
+
+---
+
+<a id="mac"></a>
+
+## 🍎 Arctolite for Mac
+
+23 of the apps also come as **separate apps for Apple Silicon Macs** (macOS 13 or newer; not for Intel Macs). Take only the ones you like:
+AI, Almanac, Bible, Browser, Calculator, Calendar, Camera, Clock, Files, Mail, Maps, Music, News, Notes, Photos, Player, Podcasts, Reader, Reminders, Translate, Voice Memos, Weather and Whiteboard. The launcher, Edges and Messages are for Windows only.
+
+**[⬇️ Download the Mac apps](../../releases/tag/mac-v1.2.2)**
+
+1. Open the disk image and drag the app to **Applications**.
+2. The apps aren't notarized by Apple, so macOS stops the first start: open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
+
+The source is in [`mac/`](mac), and it shares its core with the Windows version. To build one app: `cd mac && ./make-app.sh music` ([how the Mac apps are made](mac/PORTING.md)).
 
 ---
 

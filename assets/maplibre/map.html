@@ -49,6 +49,7 @@
     fadeDuration: 100,
   });
   map.touchZoomRotate.disableRotation();
+  window.arcMap = map; // (Arctolite for Mac adds routes, tracks and measuring to it)
 
   const empty = () => ({ type: 'FeatureCollection', features: [] });
   const data = { pins: empty(), pois: empty(), areas: empty(), pick: empty(), me: empty() };

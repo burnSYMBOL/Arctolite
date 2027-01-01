@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Kit's web panel (Kit/WebPane.cs) with real WebKit and a small web server on this Mac. -->
+  <Import Project="../Checks.props" />
+  <ItemGroup><ProjectReference Include="../../Kit/Arctolite.Mac.Kit.csproj" /></ItemGroup>
+  <Target Name="WebLibrary" AfterTargets="Build"><Exec Command="&quot;$(MSBuildThisFileDirectory)../../Kit/Native/build.sh&quot; &quot;$(OutDir)web&quot;" /></Target>
+</Project>

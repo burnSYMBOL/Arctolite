@@ -46,6 +46,10 @@ public sealed record ChatSettings(int MaxTokens, double Temperature)
     public bool Dry { get; init; } = true;
     /// <summary>Sent as id_slot: the server slot whose cache to use (null = any idle one). Arctolite runs one slot (-np 1).</summary>
     public int? Slot { get; init; }
+    /// <summary>A grammar (GBNF) the answer must follow (null = free text).</summary>
+    public string? Grammar { get; init; }
+    /// <summary>A JSON schema the answer must follow (null = free text). Not together with <see cref="Grammar"/>.</summary>
+    public string? Schema { get; init; }
 }
 
 /// <summary>How the model is run (from <see cref="AISettings"/>), resolved for this PC.</summary>
@@ -78,6 +82,10 @@ public sealed record LlamaOptions(string ServerExe, string ModelPath, int Contex
     /// once and restored in milliseconds after a restart (idle unload) instead of being processed again.
     /// </summary>
     public string? SlotSavePath { get; init; }
+    /// <summary>The llama.cpp that comes with the app (<see cref="AIHost.BundledRuntime"/>).</summary>
+    public bool Bundled { get; init; }
+    /// <summary>Bundled only: seconds without a request before the server puts the model to sleep (null = never).</summary>
+    public int? SleepSeconds { get; init; }
 
     /// <summary>
     /// llama-server's arguments, tuned for a 10th-gen Core i5 with 8 GB: 4K context, physical-core threads,
@@ -95,10 +103,17 @@ public sealed record LlamaOptions(string ServerExe, string ModelPath, int Contex
             "-m", ModelPath, "--host", "127.0.0.1", "--port", port.ToString(CultureInfo.InvariantCulture),
             "-c", ContextSize.ToString(CultureInfo.InvariantCulture),
             "-t", Threads.ToString(CultureInfo.InvariantCulture), "-tb", Threads.ToString(CultureInfo.InvariantCulture),
-            "-b", "512", "-ub", "512", "-fa", CompactV ? "on" : "auto", "--jinja", "-np", "1", "--cache-reuse", "256", "--cache-ram", "0",
+            "-b", "512", "-ub", "512", "-fa", CompactV ? "on" : "auto", "--jinja", "-np", "1", "--cache-reuse", "256", "--cache-ram", Bundled ? "512" : "0",
             "-ngl", ngl, "--no-webui", "--no-slots", "--threads-http", "2",
             "--reasoning-format", "deepseek",
         };
+        if (Bundled)
+        {
+            a.Add("--offline");
+            // The server lets the model go by itself and loads it again for the next call: for other programs on the local API
+            // (the engine never unloads it then), and so that one left behind by a crash doesn't hold on to gigabytes.
+            if (SleepSeconds is int sleep) a.AddRange(new[] { "--sleep-idle-seconds", sleep.ToString(CultureInfo.InvariantCulture) });
+        }
         if (SlotSavePath is not null) a.AddRange(new[] { "--slot-save-path", SlotSavePath });
         if (CompactCache) a.AddRange(new[] { "-ctk", "q8_0" });
         if (CompactV) a.AddRange(new[] { "-ctv", "q8_0" });
@@ -507,6 +522,8 @@ public sealed class LlamaServer : IAsyncDisposable
                 w.WriteBoolean("enable_thinking", think);
                 w.WriteEndObject();
             }
+            if (settings.Grammar is { } grammar) w.WriteString("grammar", grammar);
+            else if (settings.Schema is { } schema) { w.WriteStartObject("response_format"); w.WriteString("type", "json_schema"); w.WriteStartObject("json_schema"); w.WriteString("name", "answer"); w.WritePropertyName("schema"); w.WriteRawValue(schema); w.WriteEndObject(); w.WriteEndObject(); }
             w.WriteBoolean("cache_prompt", settings.CachePrompt);
             if (settings.Slot is int slot) w.WriteNumber("id_slot", slot);
             w.WriteEndObject();

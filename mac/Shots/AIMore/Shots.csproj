@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Checks.props" />
+  <!-- What Arctolite AI 1.2 added: memory, changing a question in place, prompts, pages, seeing pictures, projects, finding models, tool servers, closing with the quick-ask bar. -->
+  <ItemGroup><ProjectReference Include="../../Apps/AI/ArctoliteAI.csproj" /><Compile Include="../AI/Fake.cs" Link="Fake.cs" /><Compile Include="../AI/FakeSpeech.cs" Link="FakeSpeech.cs" /></ItemGroup>
+</Project>

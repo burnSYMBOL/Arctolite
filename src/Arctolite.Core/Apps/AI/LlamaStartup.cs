@@ -306,7 +306,7 @@ public static class LlamaProcessLedger
     /// </summary>
     public sealed record Entry(int ServerPid, int OwnerPid, long OwnerStartTicks, long ServerStartTicks = 0);
 
-    public static string PathFor(string serverExe) =>
+    public static string PathFor(string serverExe) => AIHost.ServerLedger ??
         System.IO.Path.Combine(System.IO.Path.GetDirectoryName(System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(serverExe)))!, "servers.txt");
 
     public static List<Entry> Parse(string? text)
@@ -344,6 +344,8 @@ public static class LlamaProcessLedger
         if (string.IsNullOrEmpty(exePath)) return false;
         if (e.ServerStartTicks != 0 && serverStartTicks != e.ServerStartTicks) return false;
         if (!System.IO.Path.GetFileNameWithoutExtension(exePath).Equals("llama-server", StringComparison.OrdinalIgnoreCase)) return false;
+        // A server that comes with the app: the app may have been moved since, but the name and the exact start time prove it.
+        if (AIHost.BundledRuntime is not null) return e.ServerStartTicks != 0;
         var cmp = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         string root;
         try { exePath = System.IO.Path.GetFullPath(exePath); root = System.IO.Path.GetFullPath(runtimesDir).TrimEnd(System.IO.Path.DirectorySeparatorChar) + System.IO.Path.DirectorySeparatorChar; }

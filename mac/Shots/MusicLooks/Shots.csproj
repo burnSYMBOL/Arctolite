@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../Checks.props" />
+  <ItemGroup><Compile Include="../Music/TestMusic.cs" Link="TestMusic.cs" /><ProjectReference Include="../../Apps/Music/ArctoliteMusic.csproj" /></ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+namespace Arctolite.UI.Apps.Maps;
+
+/// <summary>"ArctoliteMaps --self-test folder": saves and reads everything Maps keeps, without a window: the packaged program is trimmed, so this shows nothing it needs was cut away.</summary>
+static class SelfTest
+{
+    public static int Run(string folder)
+    {
+        Storage.AppsRoot = folder; var bad = new List<string>(); void Is(string what, bool ok) { if (!ok) bad.Add(what); }
+        var d = MapsApp.Data; d.Colors = MapColors.Dark; d.Overlay = MapOverlay.Traffic; var p = d.Library.Save("Tower", "Eiffel Tower", 48.8584, 2.2945); d.Library.SetInList(p, d.Library.CreateList("Paris").Id, true); p.Notes = "Go early"; d.Library.AddRecent("coffee"); MapsApp.Save(); MapsApp.Forget(); var q = MapsApp.Library.Saved.FirstOrDefault(); Is("settings", MapsApp.Data is { Colors: MapColors.Dark, Overlay: MapOverlay.Traffic }); Is("places", q is { Name: "Tower", Notes: "Go early", ListIds.Count: 1 } && MapsApp.Library.Recent is ["coffee"]);
+        var (name, back) = PlacesGeoJson.Import(PlacesGeoJson.Export([q!], "Paris")); Is("GeoJSON", name == "Paris" && back is [{ Name: "Tower", Notes: "Go early" }]); foreach (var f in OfflineStyle.PageFiles) Is("map file " + f, MapsApp.Answer(MapsApp.Pages + f) is { Data.Length: > 1000 }); Is("nothing else is answered", MapsApp.Answer(MapsApp.Pages + "../maps.json") is null);
+        Directory.CreateDirectory(MapsApp.Offline.AreasDir); var file = Path.Combine(MapsApp.Offline.AreasDir, "t.mbtiles"); using (var t = MbTiles.Open(file, true)) { t.Put(3, 4, 5, [1, 2, 3]); t.Commit(); } using (var t = MbTiles.Open(file, false)) Is("offline tiles", t.Get(3, 4, 5) is [1, 2, 3]); Is("opening hours", OpeningHours.Parse("Mo-Su 00:00-24:00")?.State(DateTime.Now) == OpenState.Open); Is("web library", WebPane.Available); _ = MapsApp.Online;
+        d = MapsApp.Data; d.Trips.Add(new() { Stops = ["A", "B"], Mode = TravelMode.Bike }); d.Miles = true; d.OsmRoutes = true; d.Library.Lists[0].Note = "Spring"; MapsApp.Save(); MapsApp.Forget(); Is("trips", MapsApp.Data is { Miles: true, OsmRoutes: true, Trips: [{ Mode: TravelMode.Bike, Stops: ["A", "B"] }] } && MapsApp.Library.Lists[0].Note == "Spring");
+        var line = new Track("Ridge", [new(48.5, 9, 400, DateTime.UtcNow), new(48.51, 9.01, 450, DateTime.UtcNow.AddHours(1))]); var (_, gp, gt) = TrackFiles.Parse(new MemoryStream(TrackFiles.Gpx("Day", [q!], [line]))); Is("GPX", gp is [{ Name: "Tower" }] && gt is [{ Name: "Ridge", Points.Count: 2 }]); var kept = TrackFiles.Keep(line).GetAwaiter().GetResult(); MapsApp.Forget(); Is("tracks", MapsApp.Data.Tracks is [{ Name: "Ridge" }] && TrackFiles.Open(kept).GetAwaiter().GetResult() is { Points.Count: 2 });
+        Is("words", TilePlaces.Fold("Café-Straße 3") == "cafe strasse 3");
+        MapsApp.Wire = new Canned(); try { var (ways, _) = OsmServices.Route([(48.5, 9), (48.6, 9.1)], TravelMode.Walk, [], false, default).GetAwaiter().GetResult(); Is("routes", ways is [{ Metres: 1200, Steps: [{ Text: "Turn left onto High Street" }] }]); var f = OsmServices.Search("tower", null, default).GetAwaiter().GetResult(); Is("addresses", f is [{ Name: "Tower" }]); } catch (Exception e) { Is("services: " + e.Message, false); }
+        var sheet = MapsWindow.Sheet("Trip", "1 km", [], [("Turn left", "1 km")], true); Is("printing", sheet.Length > 1000 && sheet.AsSpan(0, 4).SequenceEqual("%PDF"u8));
+        foreach (var b in bad) Console.WriteLine("Failed: " + b); Console.WriteLine(bad.Count == 0 ? "Self-test passed" : "Self-test FAILED"); return bad.Count == 0 ? 0 : 1;
+    }
+    /// <summary>Answers of the two services, so nothing goes out.</summary>
+    sealed class Canned : HttpMessageHandler { protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage r, CancellationToken ct) => Task.FromResult(new HttpResponseMessage { Content = new StringContent(r.RequestUri!.AbsolutePath.Contains("/route/") ? "{\"code\":\"Ok\",\"routes\":[{\"distance\":1200,\"duration\":900,\"geometry\":{\"coordinates\":[[9,48.5],[9.1,48.6]]},\"legs\":[{\"summary\":\"x\",\"steps\":[{\"distance\":5,\"name\":\"High Street\",\"maneuver\":{\"type\":\"turn\",\"modifier\":\"left\",\"location\":[9,48.5]}}]}]}]}" : "[{\"lat\":\"51\",\"lon\":\"0\",\"name\":\"Tower\",\"display_name\":\"Tower, London\"}]") }); }
+}
